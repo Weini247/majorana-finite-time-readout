@@ -1,0 +1,98 @@
+# Glossary (German → English)
+
+Folder, file and identifier names in this repository are German; the documentation entry point (README) is English. This table translates the names you will meet most often.
+
+## Folders
+
+| German | English |
+|---|---|
+| `01_PRL_CODE` | code (PRL = ParityReadoutLab) |
+| `_01_GRUNDLAGEN_FORMELN` | foundations and formulas |
+| `_02_AUSFUEHRUNG` | execution (solvers, integrators, filters) |
+| `_03_WISSENSCHAFTLICHE_PRUEFUNGEN` | scientific validations |
+| `_04_AUSWERTUNG_DIAGNOSTIK` | evaluation and diagnostics |
+| `_05_INFRASTRUKTUR` | infrastructure |
+| `_06_TESTS` | unit tests |
+| `_08_ERGEBNISSE` | results (experiment scripts) |
+| `_09_ABBILDUNGEN` / `abbildungen` | figures |
+| `_01_REPRODUKTION` | reproduction |
+| `_02_ENDLICHE_MESSZEIT` | finite measurement time |
+| `_03_BAYES_ROBUSTHEIT` | Bayesian robustness |
+| `_04_PARITAETSWECHSEL` | parity switching |
+| `konfiguration`, `referenzdaten`, `runtime` | configuration, reference data, runtime |
+| `02_FORSCHUNGSDOKUMENTATION` | research documentation |
+| `_01_ENTSCHEIDUNGEN` | decisions (ADRs) |
+| `_02_ETAPPEN` | stages (plans) |
+| `_03_EXPERIMENTE` | experiment pre-registrations |
+| `_04_BERICHTE` | reports |
+| `_05_THEORIE` | theory notes |
+| `03_Quellen` | sources |
+| `11_Processed_Outputs` | processed outputs |
+
+## Validation folders (VAL)
+
+| German | English |
+|---|---|
+| `ANALYTISCHE_KAVITAET` | analytic cavity |
+| `JAYNES_CUMMINGS_LINEARE_ANTWORT` | Jaynes–Cummings linear response |
+| `DISPERSIVER_GRENZFALL` | dispersive limit |
+| `LOESERUNABHAENGIGKEIT_CUTOFF` | solver independence and Fock cutoff |
+| `BENJADI_EGGER_FIG3` | Benjadi & Egger Fig. 3 |
+| `VOLLER_HAMILTONOPERATOR_DISPERSIV` | full Hamiltonian, dispersive regime |
+| `SMITH_SNR_EINSCHWINGEN` | Smith SNR and ring-up |
+| `TRAJEKTORIEN_GAUSS_GRENZFALL` | trajectories, Gaussian limit |
+| `BAYES_FILTER_LINEARER_GRENZFALL` | Bayesian filter, linear limit |
+| `MAJORANA_KANAL_ABSEITS_RESONANZ` | Majorana channel off resonance |
+| `PARITAETSWECHSEL` | parity switching |
+| `TELEGRAFEN_BENCHMARK` | telegraph-process benchmark |
+
+## Files
+
+| German | English |
+|---|---|
+| `einheiten.py` | units |
+| `operatoren_rwa.py` | RWA operators |
+| `abgeleitete_groessen.py` | derived quantities |
+| `semiklassik.py` | semiclassical formulas |
+| `stationaer_loeser.py` | steady-state solver |
+| `fall_ausfuehrung.py` | case execution |
+| `homodyn_trajektorien.py` | homodyne trajectories (SME) and Bayesian filter |
+| `paritaetswechsel.py` | parity switching and Wonham filter |
+| `referenzfaelle(_dispersiv).py` | reference cases (dispersive) |
+| `decoder.py`, `fehlermasse.py` | decoders, error metrics |
+| `provenienz.py` | provenance |
+| `test_parameterpruefung.py` | parameter checks |
+| `test_referenzdaten_unveraendert.py` | reference data unchanged |
+| `test_messkanal.py` | measurement channel |
+| `exp_e1_endliche_messzeit.py` | finite measurement time |
+| `exp_e2_kontrollpunkt.py` | control point |
+| `exp_e3_bayes_arbeitspunkt.py` | Bayesian working point |
+| `exp_e4_robustheit.py` | robustness |
+| `exp_p2_arbeitspunkt.py` | working point (with switching) |
+| `SCHWELLEN.md` | numerical tolerances (thresholds) |
+| `07_BEFUNDE.md` | findings |
+| `ETAPPE_n_BERICHT.md` | stage n report |
+
+## Common identifiers and terms
+
+| German | English |
+|---|---|
+| Arbeitspunkt | working point |
+| Messzeit | measurement time |
+| Messkanal | measurement channel |
+| Parität, Startparität, Endparität | parity, initial parity, final parity |
+| Paritätswechsel, Wechselrate | parity switch, switching rate |
+| Lebensdauer | lifetime (τ) |
+| Fehlerrate, Fehleranzeige | error rate, per-record error indicator |
+| Schwelle, kalibriere_schwelle | threshold, calibrate threshold |
+| Kalibrierung / Test | calibration / test split |
+| Schema (symmetrisch) | integration scheme (symmetric) |
+| Trajektorie, Record | trajectory, measurement record |
+| Lauf, Probelauf, fortsetzen | run, probe run, resume |
+| Registrierung, Entscheidungsregel | pre-registration, decision rule |
+| Gültigkeitsgate | validity gate |
+| Etappe | stage |
+| Befund | finding |
+| Bericht | report |
+| Quellen | sources |
+| Ergebnis, Abbildung | result, figure |

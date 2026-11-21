@@ -88,6 +88,8 @@ Experiment scripts live in `01_PRL_CODE/_08_ERGEBNISSE/`, one subfolder per stag
 
 ## Repository layout
 
+Folder and file names are German; see [GLOSSAR.md](GLOSSAR.md) for English translations.
+
 | Path | Content |
 |---|---|
 | `01_PRL_CODE/_01_GRUNDLAGEN_FORMELN/` | Units, RWA operators, derived quantities, semiclassical formulas |
