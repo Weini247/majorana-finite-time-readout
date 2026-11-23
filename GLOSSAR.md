@@ -19,6 +19,7 @@ Folder, file and identifier names in this repository are German; the documentati
 | `_02_ENDLICHE_MESSZEIT` | finite measurement time |
 | `_03_BAYES_ROBUSTHEIT` | Bayesian robustness |
 | `_04_PARITAETSWECHSEL` | parity switching |
+| `_05_KORREKTUR` | corrections (stage 7) |
 | `konfiguration`, `referenzdaten`, `runtime` | configuration, reference data, runtime |
 | `02_FORSCHUNGSDOKUMENTATION` | research documentation |
 | `_01_ENTSCHEIDUNGEN` | decisions (ADRs) |
@@ -45,6 +46,8 @@ Folder, file and identifier names in this repository are German; the documentati
 | `MAJORANA_KANAL_ABSEITS_RESONANZ` | Majorana channel off resonance |
 | `PARITAETSWECHSEL` | parity switching |
 | `TELEGRAFEN_BENCHMARK` | telegraph-process benchmark |
+| `SCORE_VERTEILUNG` | score distribution (exact, without Monte Carlo) |
+| `TELEGRAF_FOURIER` | reduced telegraph model, Fourier inversion |
 
 ## Files
 
@@ -69,6 +72,12 @@ Folder, file and identifier names in this repository are German; the documentati
 | `exp_e3_bayes_arbeitspunkt.py` | Bayesian working point |
 | `exp_e4_robustheit.py` | robustness |
 | `exp_p2_arbeitspunkt.py` | working point (with switching) |
+| `score_verteilung.py` | exact score distribution (tilted Liouvillian, Fourier inversion) |
+| `telegraf_fourier.py` | reduced telegraph model for weighted scores |
+| `exp_k1_decodervergleich.py` | corrected decoder comparison (EXP-K1) |
+| `exp_k2_bayes_fein.py` | Bayesian filter on the finer bin (EXP-K2) |
+| `entscheidung.json`, `vergleiche.json`, `gates.json` | decision, comparisons, validity gates |
+| `fehleranzeigen_*.npz` | per-record error indicators (paired) |
 | `SCHWELLEN.md` | numerical tolerances (thresholds) |
 | `07_BEFUNDE.md` | findings |
 | `ETAPPE_n_BERICHT.md` | stage n report |
@@ -91,6 +100,11 @@ Folder, file and identifier names in this repository are German; the documentati
 | Lauf, Probelauf, fortsetzen | run, probe run, resume |
 | Registrierung, Entscheidungsregel | pre-registration, decision rule |
 | Gültigkeitsgate | validity gate |
+| Untergrenze, Obergrenze, Rand | lower bound, upper bound, (numerical) margin |
+| gepaart, klassenstratifiziert | paired, stratified by class |
+| Filterbin, Binbreite | filter bin, bin width |
+| Rauschdichte, Wechselfläche | noise density, switch area |
+| Gutachten | (external) review |
 | Etappe | stage |
 | Befund | finding |
 | Bericht | report |

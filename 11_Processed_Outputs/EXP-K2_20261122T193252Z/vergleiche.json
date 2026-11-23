@@ -1,0 +1,104 @@
+{
+  "11.99|inf": {
+    "l_stern": "mf_nom",
+    "T_stern_bayes": 10000.0,
+    "T_stern_lstern": 10000.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.0005,
+      0.0008653030536681029
+    ],
+    "rand_bayes04_minus_bayes02": [
+      -0.00025,
+      0.00025000000000000006
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      0.0,
+      0.0
+    ]
+  },
+  "11.99|15.0": {
+    "l_stern": "mf_gamma",
+    "T_stern_bayes": 7500.0,
+    "T_stern_lstern": 5000.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.012499999999999999,
+      0.0035061494608788447
+    ],
+    "rand_bayes04_minus_bayes02": [
+      0.0015000000000000005,
+      0.001318353718948042
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      0.0032500000000000003,
+      0.0017496783810799657
+    ]
+  },
+  "11.99|5.0": {
+    "l_stern": "mf_gamma",
+    "T_stern_bayes": 5000.0,
+    "T_stern_lstern": 2500.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.01625,
+      0.0043888893726047006
+    ],
+    "rand_bayes04_minus_bayes02": [
+      0.0005,
+      0.0011696405556899767
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      -0.00075,
+      0.0012993028299522638
+    ]
+  },
+  "12.01|inf": {
+    "l_stern": "mf_nom",
+    "T_stern_bayes": 10000.0,
+    "T_stern_lstern": 10000.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.00275,
+      0.0015994914618303636
+    ],
+    "rand_bayes04_minus_bayes02": [
+      0.0,
+      0.0003535533905932738
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      0.0,
+      0.0
+    ]
+  },
+  "12.01|15.0": {
+    "l_stern": "mf_gamma",
+    "T_stern_bayes": 7500.0,
+    "T_stern_lstern": 7500.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.0095,
+      0.0036456851907776026
+    ],
+    "rand_bayes04_minus_bayes02": [
+      0.00125,
+      0.001029137168532858
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      0.001,
+      0.002523959723597659
+    ]
+  },
+  "12.01|5.0": {
+    "l_stern": "mf_gamma",
+    "T_stern_bayes": 7500.0,
+    "T_stern_lstern": 5000.0,
+    "K2B_delta_Lstern_minus_bayes02": [
+      0.010249999999999999,
+      0.004273242217511753
+    ],
+    "rand_bayes04_minus_bayes02": [
+      0.0002500000000000002,
+      0.0011434585688818704
+    ],
+    "K2C_bayes02_T10000_minus_Tstern": [
+      -0.0015,
+      0.00099984365961476
+    ]
+  }
+}

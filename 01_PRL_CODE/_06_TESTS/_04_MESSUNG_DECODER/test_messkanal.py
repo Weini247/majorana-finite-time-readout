@@ -4,7 +4,8 @@ import unittest
 import numpy as np
 import qutip as qt
 
-from _02_AUSFUEHRUNG.homodyn_trajektorien import messkanal_rwa, trajektorien, trajektorien_referenz
+from _02_AUSFUEHRUNG.homodyn_trajektorien import (Messkanal, log_likelihood_quotient, messkanal_rwa, trajektorien,
+                                                  trajektorien_referenz)
 from _03_WISSENSCHAFTLICHE_PRUEFUNGEN.referenzfaelle import buendel, modell_stark
 
 
@@ -39,10 +40,23 @@ class MesskanalVertrag(unittest.TestCase):
         # V3-1: gleiche Zufallszahlen (block=None) => gleiche Records und Endzustände bis auf Rundung
         for cutoff in (4, 6):                       # d = 8 (alter Superoperator-Pfad) und d = 12 (alter Bündel-Pfad)
             kanal, ops = messkanal_rwa(buendel(self.m, omega=11.99, I0=1e-2, cutoff=cutoff), eta=0.5, theta=0.4)
-            neu = trajektorien(kanal, T=20.0, dt=0.1, ntraj=40, seed=3, bin_schritte=5, beobachtbar_ende=ops.tau_z)
+            neu = trajektorien(kanal, T=20.0, dt=0.1, ntraj=40, seed=3, bin_schritte=5, beobachtbar_ende=ops.tau_z,
+                               schema="rr_alt")       # Referenz implementiert M = A + c dY
             alt = trajektorien_referenz(kanal, T=20.0, dt=0.1, ntraj=40, seed=3, bin_schritte=5, beobachtbar_ende=ops.tau_z)
             self.assertLess(np.max(np.abs(neu.dY_bins - alt.dY_bins)), 1e-10)
             self.assertLess(np.max(np.abs(neu.tau_z_end - alt.tau_z_end)), 1e-10)
+
+    def test_bayes_filter_ist_invariant_gegen_energieverschiebung(self) -> None:
+        # Gutachten F02 / N2: H und H + 2*1 sind physikalisch identisch => LLR = 0 für jeden Record, bei jeder Binbreite
+        c, rho0 = 0.1 * qt.destroy(2), qt.basis(2, 1).proj()
+        k_p = Messkanal(H=0 * qt.qeye(2), unbeobachtet=(), beobachtet=c, rho0=rho0)
+        k_m = Messkanal(H=2 * qt.qeye(2), unbeobachtet=(), beobachtet=c, rho0=rho0)
+        dY = trajektorien(k_p, T=40.0, dt=0.4, ntraj=32, seed=82410, bin_schritte=1).dY_bins
+        llr = log_likelihood_quotient(k_p, k_m, dY, 0.4)
+        self.assertLess(np.max(np.abs(llr)), 1e-10)
+        # Negativkontrolle: das alte Schema verletzt die Invarianz deutlich
+        llr_alt = log_likelihood_quotient(k_p, k_m, dY, 0.4, schema="rr_alt")
+        self.assertGreater(np.sqrt(np.mean(llr_alt ** 2)), 0.05)
 
     def test_blockergebnis_haengt_nicht_von_der_prozesszahl_ab(self) -> None:
         kanal, _ = messkanal_rwa(self.b, eta=1.0, theta=0.0)

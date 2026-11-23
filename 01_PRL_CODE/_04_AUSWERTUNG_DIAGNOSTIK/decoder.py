@@ -31,7 +31,12 @@ class Schwelle:
 
 
 def kalibriere_schwelle(score_plus: np.ndarray, score_minus: np.ndarray) -> Schwelle:
-    """Empirisch fehlerminimierende Schwelle auf Kalibrierdaten (Gleichstand: Mittelpunkt)."""
+    """Empirisch fehlerminimierende Schwelle auf Kalibrierdaten.
+
+    Gleichstand: Mitte des längsten zusammenhängenden Laufs optimaler Kandidaten (Gutachten F10: der Median aller
+    optimalen Kandidaten kann zwischen zwei getrennten Läufen und damit außerhalb der optimalen Menge liegen).
+    Gleichheit wird wie in `bewerte` gezählt.
+    """
     plus_oben = bool(np.mean(score_plus) >= np.mean(score_minus))
     kandidaten = np.sort(np.concatenate([score_plus, score_minus]))
     mitten = 0.5 * (kandidaten[1:] + kandidaten[:-1])
@@ -42,10 +47,12 @@ def kalibriere_schwelle(score_plus: np.ndarray, score_minus: np.ndarray) -> Schw
         fehler = 0.5 * (np.searchsorted(sp, mitten, side="right") / sp.size
                         + (sm.size - np.searchsorted(sm, mitten, side="right")) / sm.size)
     else:
-        fehler = 0.5 * ((sp.size - np.searchsorted(sp, mitten, side="right")) / sp.size
-                        + np.searchsorted(sm, mitten, side="right") / sm.size)
+        fehler = 0.5 * ((sp.size - np.searchsorted(sp, mitten, side="left")) / sp.size
+                        + np.searchsorted(sm, mitten, side="left") / sm.size)
     besten = np.flatnonzero(fehler == fehler.min())
-    return Schwelle(float(np.median(mitten[besten])), plus_oben)
+    laeufe = np.split(besten, np.flatnonzero(np.diff(besten) != 1) + 1)
+    lauf = max(laeufe, key=len)                          # bei gleicher Länge der erste
+    return Schwelle(float(mitten[lauf[len(lauf) // 2]]), plus_oben)
 
 
 @dataclass(frozen=True)

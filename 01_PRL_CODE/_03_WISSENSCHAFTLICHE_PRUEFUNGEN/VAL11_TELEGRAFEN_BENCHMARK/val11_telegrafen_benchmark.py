@@ -9,7 +9,7 @@ und der Record ist bei gegebenem Verlauf exakt dY = mu(alpha) dt + dW mit mu = 2
 ist mu antisymmetrisch, der Boxcar-Decoder hat die Schwelle 0, und seine Fehlerrate ist
   P = E_s[ Phi(-m[s] / sqrt(T)) ],   m[s] = sum_k mu(alpha_k) dt   (linker Punkt wie im Integrator).
 Der Erwartungswert über Verläufe wird klassisch per Monte Carlo berechnet (Wechsel nach jedem Schritt mit
-Wahrscheinlichkeit 1 - exp(-gamma dt), wie im Integrator).
+Wahrscheinlichkeit (1 - exp(-2 gamma dt))/2 für eine ungerade Sprungzahl, wie im Integrator).
 V6-6: Der Wonham-Filter ist auf denselben Testdaten nicht schlechter als der Boxcar-Decoder.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ def boxcar_vorhersage(gamma: float, start: int, seed: int = 11) -> float:
     """Klassischer Telegrafen-Benchmark: Fehlerrate des Boxcar-Decoders (Schwelle 0) bei Startparität start."""
     rng = np.random.default_rng(seed)
     n = int(round(T / DT))
-    p = -math.expm1(-gamma * DT)
+    p = -0.5 * math.expm1(-2.0 * gamma * DT)      # ungerade Sprungzahl je Schritt, wie im Integrator (F15)
     s = np.full(N_MC, start, dtype=float)
     alpha = np.zeros(N_MC, dtype=complex)
     m = np.zeros(N_MC)

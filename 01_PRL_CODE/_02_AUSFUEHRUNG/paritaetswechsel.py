@@ -130,7 +130,7 @@ def trajektorien_mit_wechsel(kanal_plus: Messkanal, kanal_minus: Messkanal, *, g
     ops_m, _, _ = _sparse_superoperatoren(kanal_minus, dt)
     ops = {1: ops_p, -1: ops_m}
     rho0_vec = (kanal_plus if start == 1 else kanal_minus).rho0.full().ravel()
-    p_wechsel = -math.expm1(-gamma_qp * dt)
+    p_wechsel = -0.5 * math.expm1(-2.0 * gamma_qp * dt)        # ungerade Sprungzahl im Schritt (Gutachten F15)
     if block is None or block >= ntraj:
         groessen, quellen = [ntraj], [seed]
     else:
@@ -232,6 +232,6 @@ def log_likelihood_quotient_mit_wechsel(kanal_plus: Messkanal, kanal_minus: Mess
     S_m, _, _ = _sparse_superoperatoren(kanal_minus, dt_bin)
     S = {1: S_p, -1: S_m}
     rho0 = {1: kanal_plus.rho0.full().ravel(), -1: kanal_minus.rho0.full().ravel()}
-    p_wechsel = -math.expm1(-gamma_qp * dt_bin)
+    p_wechsel = -0.5 * math.expm1(-2.0 * gamma_qp * dt_bin)    # exakte Zweizustands-Übergangswahrscheinlichkeit (F15)
     aufgaben = [(S, x_vec, d, rho0, p_wechsel, dY_bins[i:i + block], dt_bin, checkpunkte) for i in range(0, n, block)]
     return np.concatenate(_verteile(_llr_aufgabe_wechsel, aufgaben, prozesse), axis=0)

@@ -1,0 +1,227 @@
+{
+  "K1A": {
+    "11.99|15.0": {
+      "delta": 0.0015000000000000005,
+      "obergrenze_abs": 0.004083925808022603,
+      "ok": false
+    },
+    "12.01|15.0": {
+      "delta": 0.00125,
+      "obergrenze_abs": 0.00326707178547593,
+      "ok": false
+    }
+  },
+  "K1B": {
+    "11.99|inf": {
+      "l_stern": "mf_nom",
+      "delta": 0.00075,
+      "se": 0.0008285149174784013,
+      "unten_primaer": -0.0006127857669977481,
+      "unten_bonf": -0.0012334479762915929,
+      "oben_bonf": 0.0027334479762915927
+    },
+    "11.99|15.0": {
+      "l_stern": "mf_gamma",
+      "delta": 0.011,
+      "se": 0.0035869113407614697,
+      "unten_primaer": 0.005100055871595128,
+      "unten_bonf": 0.0024130067064771117,
+      "oben_bonf": 0.019586993293522887
+    },
+    "11.99|5.0": {
+      "l_stern": "mf_gamma",
+      "delta": 0.01575,
+      "se": 0.004318019383432391,
+      "unten_primaer": 0.008647490155914473,
+      "unten_bonf": 0.0054127488208380765,
+      "oben_bonf": 0.026087251179161924
+    },
+    "12.01|inf": {
+      "l_stern": "mf_nom",
+      "delta": 0.00275,
+      "se": 0.0015991786755138115,
+      "unten_primaer": 0.00011958515543765555,
+      "unten_bonf": -0.0010784014454805852,
+      "oben_bonf": 0.006578401445480585
+    },
+    "12.01|15.0": {
+      "l_stern": "mf_gamma",
+      "delta": 0.00825,
+      "se": 0.0036331210459145365,
+      "unten_primaer": 0.002274047670473749,
+      "unten_bonf": -0.0004476183942148989,
+      "oben_bonf": 0.0169476183942149
+    },
+    "12.01|5.0": {
+      "l_stern": "mf_gamma",
+      "delta": 0.01,
+      "se": 0.004230685446789307,
+      "unten_primaer": 0.0030411416983577994,
+      "unten_bonf": -0.00012817549899974898,
+      "oben_bonf": 0.02012817549899975
+    }
+  },
+  "K1C": {
+    "11.99|inf": {
+      "mf_nom": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "mf_gamma": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "bc": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "bayes": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      }
+    },
+    "11.99|15.0": {
+      "mf_nom": {
+        "delta": 0.04375,
+        "unten": 0.027299294600182114,
+        "oben": 0.06020070539981788,
+        "urteil": "Anstieg"
+      },
+      "mf_gamma": {
+        "delta": 0.023,
+        "unten": 0.008825288895783828,
+        "oben": 0.03717471110421617,
+        "urteil": "Anstieg"
+      },
+      "bc": {
+        "delta": 0.041249999999999995,
+        "unten": 0.024513433031672024,
+        "oben": 0.05798656696832796,
+        "urteil": "Anstieg"
+      },
+      "bayes": {
+        "delta": 0.00125,
+        "unten": -0.003447902309708077,
+        "oben": 0.0059479023097080775,
+        "urteil": "flach"
+      }
+    },
+    "11.99|5.0": {
+      "mf_nom": {
+        "delta": 0.09125,
+        "unten": 0.06748105120220643,
+        "oben": 0.11501894879779356,
+        "urteil": "Anstieg"
+      },
+      "mf_gamma": {
+        "delta": 0.004249999999999999,
+        "unten": -0.011974560009559562,
+        "oben": 0.020474560009559557,
+        "urteil": "unentschieden"
+      },
+      "bc": {
+        "delta": 0.092,
+        "unten": 0.06846179674076722,
+        "oben": 0.11553820325923278,
+        "urteil": "Anstieg"
+      },
+      "bayes": {
+        "delta": -0.0015,
+        "unten": -0.005797472277982529,
+        "oben": 0.0027974722779825294,
+        "urteil": "flach"
+      }
+    },
+    "12.01|inf": {
+      "mf_nom": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "mf_gamma": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "bc": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      },
+      "bayes": {
+        "delta": 0.0,
+        "unten": 0.0,
+        "oben": 0.0,
+        "urteil": "flach"
+      }
+    },
+    "12.01|15.0": {
+      "mf_nom": {
+        "delta": 0.016,
+        "unten": 0.0026174686093594964,
+        "oben": 0.029382531390640503,
+        "urteil": "Anstieg"
+      },
+      "mf_gamma": {
+        "delta": 0.012,
+        "unten": 0.0012192023710153668,
+        "oben": 0.022780797628984634,
+        "urteil": "Anstieg"
+      },
+      "bc": {
+        "delta": 0.025,
+        "unten": 0.011127165995507114,
+        "oben": 0.03887283400449289,
+        "urteil": "Anstieg"
+      },
+      "bayes": {
+        "delta": -0.0015000000000000005,
+        "unten": -0.008439090096993812,
+        "oben": 0.005439090096993812,
+        "urteil": "flach"
+      }
+    },
+    "12.01|5.0": {
+      "mf_nom": {
+        "delta": 0.07875,
+        "unten": 0.05449020556333394,
+        "oben": 0.10300979443666605,
+        "urteil": "Anstieg"
+      },
+      "mf_gamma": {
+        "delta": -0.0010000000000000009,
+        "unten": -0.012145366190937944,
+        "oben": 0.010145366190937942,
+        "urteil": "unentschieden"
+      },
+      "bc": {
+        "delta": 0.07400000000000001,
+        "unten": 0.04974699393605961,
+        "oben": 0.09825300606394041,
+        "urteil": "Anstieg"
+      },
+      "bayes": {
+        "delta": -0.0005,
+        "unten": -0.0033658872591467446,
+        "oben": 0.0023658872591467445,
+        "urteil": "flach"
+      }
+    }
+  },
+  "K1B_urteil": {
+    "bayes_vorteil_primaer": true,
+    "bayes_vorteil_ueber_2pp_primaer": false,
+    "aequivalenz_unter_2pp_alle": false
+  }
+}

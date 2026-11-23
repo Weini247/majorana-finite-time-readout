@@ -30,6 +30,14 @@ class DecoderVertrag(unittest.TestCase):
         self.assertLess(fr.ci_unten, erwartet)
         self.assertGreater(fr.ci_oben, erwartet)
 
+    def test_schwelle_liegt_in_der_optimalen_menge(self) -> None:
+        # Gutachten F10: Plus (0, 2), Minus (1, 3); optimal sind 0.5 oder 2.5 (25 %), der alte Median 1.5 ergab 50 %
+        sp, sm = np.array([0.0, 2.0]), np.array([1.0, 3.0])
+        s = decoder.kalibriere_schwelle(sp, sm)
+        self.assertAlmostEqual(decoder.bewerte(sp, sm, s).p_err, 0.25)
+        s2 = decoder.kalibriere_schwelle(-sp, -sm)          # Richtung vertauscht
+        self.assertAlmostEqual(decoder.bewerte(-sp, -sm, s2).p_err, 0.25)
+
     def test_gauss_vorhersage_ohne_trennung_ist_raten(self) -> None:
         mu = np.ones(50)
         self.assertAlmostEqual(float(decoder.gauss_vorhersage(mu, mu, 0.1)[-1]), 0.5, places=12)

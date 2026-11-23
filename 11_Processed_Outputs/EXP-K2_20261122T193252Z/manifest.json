@@ -1,0 +1,23 @@
+{
+  "erstellt_utc": "2026-11-22T19:32:52.465742+00:00",
+  "umgebung": {
+    "git_head": "fd4997fdaeaf11d47019c8a507c6c72b82970532",
+    "git_dirty": false,
+    "lockfile_sha256": "541021bc5c609c653a2caa163ae82805012b3ff38e4270b72a0d07b89e12c37d",
+    "python": "3.12.10",
+    "plattform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "qutip": "5.3.1",
+    "matplotlib": "3.11.2",
+    "float": "float64/complex128"
+  },
+  "lauf_id": "EXP-K2_20261122T193252Z",
+  "experiment": "EXP-K2",
+  "git_head": "fd4997fdaeaf11d47019c8a507c6c72b82970532",
+  "k1_lauf": "EXP-K1_20261120T115344Z",
+  "schema": "symmetrisch",
+  "filterbin_dt": 0.2,
+  "ntraj": 2000,
+  "neu": false
+}

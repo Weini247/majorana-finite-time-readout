@@ -10,6 +10,12 @@ P. Rouchon, J. F. Ralph, PRA 91, 012118 (2015):
 mit den unbeobachteten Kanälen L_k (inkl. (1-eta) kappa_out D[a] und kappa_in D[a]).
 A ist der exakte nicht-hermitesche Propagator (Etappe 3, F-3.4): die Linearisierung 1 - (...) dt war bei
 ||H|| dt ~ 0.4-0.8 abseits der Resonanz zu grob (EXP-E3 FAILED). Sprungterme bleiben erster Ordnung.
+
+Schema "symmetrisch" (Standard seit 2026-11-20, externes Gutachten F02 / Weg N2):
+  M = A_h K A_h,   A_h = exp[-(i H + 1/2 sum L^dag L + 1/2 c^dag c) dt/2],   K = 1 + c dY + 1/2 c^2 (dY^2 - dt)
+Eine Energieverschiebung H -> H + E 1 ändert M nur um die globale Phase e^{-iE dt}; das alte Schema
+M = A + c dY ("rr_alt") ist davon abhängig (Nulltest: RMS-LLR 0.21 bei Bin 0.4). Archivierte Läufe bis
+EXP-P2 wurden mit "rr_alt" gerechnet; reproduzierbar über die Umgebungsvariable PRL_FILTER_SCHEMA=rr_alt.
 Dieses Modul kennt keine Auswertung (Decoder liegen in _04_AUSWERTUNG_DIAGNOSTIK).
 """
 from __future__ import annotations
@@ -29,6 +35,10 @@ from _05_INFRASTRUKTUR.konfiguration.config import ParameterBuendel
 
 
 SUPEROPERATOR_MAX_DIM = 10          # nur trajektorien_referenz
+SCHEMATA = ("symmetrisch", "rr_alt")
+SCHEMA_STANDARD = os.environ.get("PRL_FILTER_SCHEMA", "symmetrisch")
+if SCHEMA_STANDARD not in SCHEMATA:
+    raise ValueError(f"PRL_FILTER_SCHEMA muss eines von {SCHEMATA} sein, nicht {SCHEMA_STANDARD!r}")
 _BLAS_VARIABLEN = ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS")
 
 
@@ -95,11 +105,33 @@ class TrajektorienErgebnis:
     seed: int
 
 
-def _sparse_superoperatoren(kanal: Messkanal, dt: float):
-    """Rouchon-Ralph-Schritt als dünnbesetzte Superoperatoren (zeilenweise Vektorisierung, s. trajektorien_referenz)."""
+def _sparse_superoperatoren(kanal: Messkanal, dt: float, schema: str | None = None):
+    """Messschritt als dünnbesetzte Superoperatoren (zeilenweise Vektorisierung, s. trajektorien_referenz).
+
+    schema: "symmetrisch" (eichinvariant, Standard) oder "rr_alt" (M = A + c dY, archivierte Läufe bis EXP-P2).
+    """
+    schema = SCHEMA_STANDARD if schema is None else schema
+    if schema not in SCHEMATA:
+        raise ValueError(f"unbekanntes Schema {schema!r}")
     H = kanal.H.full(); c = kanal.beobachtet.full(); Ls = [L.full() for L in kanal.unbeobachtet]
     d = H.shape[0]
     summe = sum((L.conj().T @ L for L in Ls), np.zeros((d, d), complex)) + c.conj().T @ c
+    x_vec = (c + c.conj().T).T.ravel()
+    eins = np.eye(d, dtype=complex)
+
+    def kr_(X, Y):
+        S = sp.kron(sp.csr_matrix(X), sp.csr_matrix(Y), format="csr")
+        S.eliminate_zeros()
+        return S.tocsr()
+
+    sprung = sum((kr_(L, L.conj()) for L in Ls), sp.csr_matrix((d * d, d * d), dtype=complex)) * dt
+    if schema == "symmetrisch":
+        Ah = _propagator_ohne_spruenge(H, summe, 0.5 * dt)
+        c2 = c @ c
+        # faktorisiert wie unten: links (X ⊗ I), rechts (I ⊗ X*); K je Spalte mit eigenem dY
+        ops = (kr_(Ah, eins), kr_(eins, Ah.conj()), kr_(c, eins), kr_(eins, c.conj()), kr_(c2, eins),
+               kr_(eins, c2.conj()), sp.csr_matrix(sprung), dt)
+        return ops, x_vec, d
     A = _propagator_ohne_spruenge(H, summe, dt)
 
     def kr(X, Y):
@@ -116,7 +148,14 @@ def _sparse_superoperatoren(kanal: Messkanal, dt: float):
 
 
 def _rr_schritt(ops, W, dY):
-    """Ein Rouchon-Ralph-Schritt für alle Spalten W[:, j] = vec(rho_j) (unnormiert)."""
+    """Ein Messschritt für alle Spalten W[:, j] = vec(rho_j) (unnormiert); Schema aus der Länge von ops."""
+    if len(ops) == 8:                                    # symmetrisch: A_h K (A_h rho A_h^dag) K^dag A_h^dag + J rho
+        AhL, AhR, CL, CR, C2L, C2R, J, dt = ops
+        q = 0.5 * (dY * dY - dt)
+        B = AhR @ (AhL @ W)
+        B = B + (CL @ B) * dY[None, :] + (C2L @ B) * q[None, :]
+        B = B + (CR @ B) * dY[None, :] + (C2R @ B) * q[None, :]
+        return AhR @ (AhL @ B) + J @ W
     AL, CL, AR, CR, J = ops
     B = AL @ W + (CL @ W) * dY[None, :]
     return AR @ B + (CR @ B) * dY[None, :] + J @ W
@@ -150,7 +189,7 @@ def _block_aufgabe(args):
 
 def trajektorien(kanal: Messkanal, *, T: float, dt: float, ntraj: int, seed: int, bin_schritte: int = 10,
                  beobachtbar_ende: qt.Qobj | None = None, pruefintervall: int = 200,
-                 block: int | None = None, prozesse: int = 1) -> TrajektorienErgebnis:
+                 block: int | None = None, prozesse: int = 1, schema: str | None = None) -> TrajektorienErgebnis:
     """Bedingte Homodyn-Trajektorien (dünnbesetzter Superoperator, Etappe 3, V3-1).
 
     block=None: ein Block mit np.random.default_rng(seed) — identische Zufallszahlen und Records wie
@@ -163,7 +202,7 @@ def trajektorien(kanal: Messkanal, *, T: float, dt: float, ntraj: int, seed: int
         raise ValueError("T muss ein ganzzahliges Vielfaches von dt sein")
     if n_schritte % bin_schritte:
         raise ValueError("Schrittzahl muss durch bin_schritte teilbar sein")
-    ops, x_vec, d = _sparse_superoperatoren(kanal, dt)
+    ops, x_vec, d = _sparse_superoperatoren(kanal, dt, schema)
     rho0_vec = kanal.rho0.full().ravel()
     if block is None or block >= ntraj:
         groessen, quellen = [ntraj], [seed]
@@ -288,7 +327,8 @@ def _llr_aufgabe(args):
 
 
 def log_likelihood_quotient(kanal_plus: Messkanal, kanal_minus: Messkanal, dY_bins: np.ndarray, dt_bin: float, *,
-                            checkpunkte: list[int] | None = None, block: int = 200, prozesse: int = 1) -> np.ndarray:
+                            checkpunkte: list[int] | None = None, block: int = 200, prozesse: int = 1,
+                            schema: str | None = None) -> np.ndarray:
     """Bayes-Decoder (Etappe 3): ln[P(Record | z=+1) / P(Record | z=-1)] aus zwei bedingten Zuständen.
 
     dl = (<x>_+ - <x>_-) dY - 1/2 (<x>_+^2 - <x>_-^2) dt,  x = c + c^dag (Wiseman-Milburn, Kap. 4/5).
@@ -303,8 +343,8 @@ def log_likelihood_quotient(kanal_plus: Messkanal, kanal_minus: Messkanal, dY_bi
     checkpunkte = [nbins] if checkpunkte is None else list(checkpunkte)
     if not all(0 < k <= nbins for k in checkpunkte):
         raise ValueError("Checkpunkte außerhalb des Records")
-    S_p, x_vec, d = _sparse_superoperatoren(kanal_plus, dt_bin)
-    S_m, _, _ = _sparse_superoperatoren(kanal_minus, dt_bin)
+    S_p, x_vec, d = _sparse_superoperatoren(kanal_plus, dt_bin, schema)
+    S_m, _, _ = _sparse_superoperatoren(kanal_minus, dt_bin, schema)
     rho_p, rho_m = kanal_plus.rho0.full().ravel(), kanal_minus.rho0.full().ravel()
     aufgaben = [(S_p, S_m, x_vec, d, rho_p, rho_m, dY_bins[i:i + block], dt_bin, checkpunkte)
                 for i in range(0, n, block)]

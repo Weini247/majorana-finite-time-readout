@@ -1,0 +1,62 @@
+{
+  "11.99|inf": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 11.446239390409719,
+      "-1": -10.393341426704508
+    },
+    "energie_nulltest_max": 1.8865028785608244e-14,
+    "uebernahme_rel": null,
+    "ok": true
+  },
+  "11.99|15.0": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 2.0858960063309953,
+      "-1": -1.9062092986803068
+    },
+    "energie_nulltest_max": 2.7301079705993663e-14,
+    "uebernahme_rel": 0.0,
+    "ok": true
+  },
+  "11.99|5.0": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 1.0695992116390667,
+      "-1": -0.9950445643441428
+    },
+    "energie_nulltest_max": 1.4174622913461542e-14,
+    "uebernahme_rel": null,
+    "ok": true
+  },
+  "12.01|inf": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 7.029530391447011,
+      "-1": -6.357090685464539
+    },
+    "energie_nulltest_max": 1.3120642846648764e-14,
+    "uebernahme_rel": null,
+    "ok": true
+  },
+  "12.01|15.0": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 1.6125092205389828,
+      "-1": -1.4685561360504233
+    },
+    "energie_nulltest_max": 2.6452213529331867e-14,
+    "uebernahme_rel": 0.0,
+    "ok": true
+  },
+  "12.01|5.0": {
+    "llr_vorzeichen": true,
+    "llr_mittel": {
+      "1": 0.7950957932512821,
+      "-1": -0.7274904726793884
+    },
+    "energie_nulltest_max": 1.9151355560165312e-14,
+    "uebernahme_rel": null,
+    "ok": true
+  }
+}
