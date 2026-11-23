@@ -1,0 +1,20 @@
+{
+  "omega": 11.99,
+  "budget": 0.3,
+  "I0": 0.0060135939826206405,
+  "theta": 3.0384119889323733,
+  "cutoff": 8,
+  "eta": 0.5,
+  "T": [
+    5000.0,
+    10000.0
+  ],
+  "tau_us": [
+    "inf",
+    "15.0"
+  ],
+  "n_k": 300,
+  "k_sigma": 9.0,
+  "x": "s / sqrt(T)",
+  "methode": "Fourier-Inversion der exakten charakteristischen Funktion (score_verteilung.charakteristische_funktion)"
+}

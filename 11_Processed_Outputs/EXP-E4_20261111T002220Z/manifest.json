@@ -1,0 +1,147 @@
+{
+  "erstellt_utc": "2026-11-11T00:22:20.486049+00:00",
+  "umgebung": {
+    "git_head": "09ca70d80030f2eb67c2cc0d84dda73e2f0ff1fc",
+    "git_dirty": true,
+    "lockfile_sha256": "541021bc5c609c653a2caa163ae82805012b3ff38e4270b72a0d07b89e12c37d",
+    "python": "3.12.10",
+    "plattform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "qutip": "5.3.1",
+    "matplotlib": "3.11.2",
+    "float": "float64/complex128"
+  },
+  "lauf_id": "EXP-E4_20261111T002220Z",
+  "experiment": "EXP-E4",
+  "quelle_e2": "EXP-E2_20261109T205736Z",
+  "budgets": [
+    0.3,
+    0.01
+  ],
+  "T_werte": [
+    2500.0,
+    5000.0,
+    10000.0
+  ],
+  "eta": 0.5,
+  "abweichungen": {
+    "nominal": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": 0.0,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "phi-0.2": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": -0.2,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "phi-0.1": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": -0.1,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "phi+0.1": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": 0.1,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "phi+0.2": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": 0.2,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "t1x0.95": {
+      "t0": 5.0,
+      "t1": 0.95,
+      "phi": 0.0,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "t1x1.05": {
+      "t0": 5.0,
+      "t1": 1.05,
+      "phi": 0.0,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.02,
+      "kappa_out": 0.02,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "kappax0.8": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": 0.0,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.016,
+      "kappa_out": 0.016,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    },
+    "kappax1.2": {
+      "t0": 5.0,
+      "t1": 1.0,
+      "phi": 0.0,
+      "epsilon": 0.0,
+      "omega0": 11.99,
+      "lam": 0.1,
+      "kappa_in": 0.024,
+      "kappa_out": 0.024,
+      "gamma": 0.003,
+      "gamma_phi": 0.1,
+      "temperatur": 3.125492868
+    }
+  }
+}

@@ -29,6 +29,7 @@ Folder, file and identifier names in this repository are German; the documentati
 | `_05_THEORIE` | theory notes |
 | `03_Quellen` | sources |
 | `11_Processed_Outputs` | processed outputs |
+| `ABB-E7_SCORE_VERTEILUNG` | figure data: stage-7 score distribution |
 
 ## Validation folders (VAL)
 
@@ -78,6 +79,7 @@ Folder, file and identifier names in this repository are German; the documentati
 | `exp_k2_bayes_fein.py` | Bayesian filter on the finer bin (EXP-K2) |
 | `entscheidung.json`, `vergleiche.json`, `gates.json` | decision, comparisons, validity gates |
 | `fehleranzeigen_*.npz` | per-record error indicators (paired) |
+| `abbildungen_etappe7.py`, `score_dichte.csv` | stage-7 figures, score density |
 | `SCHWELLEN.md` | numerical tolerances (thresholds) |
 | `07_BEFUNDE.md` | findings |
 | `ETAPPE_n_BERICHT.md` | stage n report |

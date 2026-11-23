@@ -1,0 +1,84 @@
+# Etappe 7 — Korrektur nach externem Gutachten und Startportfolio: Bericht und Gate G7
+
+**Stand:** 2026-11-23 · Testsuite 79/79 (41 aktiv, 38 wissenschaftlich, VAL0–VAL13) · Abbildungen: `_09_ABBILDUNGEN/abbildungen_etappe7.py`
+
+## 1. Ausgangslage
+Ein externes Refereegutachten (nicht veröffentlicht) zum öffentlichen Commit `da73cae` (19 Befunde F01–F19, Urteil „große Überarbeitung“) bestätigte zwei Aussagen: den Arbeitspunkt 11.99 und den Boxcar-Nachteil bei zu langer Messung. Es fand aber vier tragende Schwächen (F-7.1):
+- Der Bayes-Filterschritt hing bei endlicher Binbreite von der Energienull ab (F02).
+- Decoder-Differenzen hatten keine gepaarten Intervalle (F04).
+- Der „beste“ Decoder wurde auf Testdaten gewählt (F09).
+- Die Kurzclaims waren zu stark (F05/F06).
+
+Etappe 7 hatte zwei Spuren: die Korrektur (K-1 bis K-6) und ein Startportfolio neuer, vorab registrierter Wege (N1, D1, A1/A2, X1).
+
+## 2. Korrektur-Track
+| ID | Inhalt | Ergebnis | Befund |
+|---|---|---|---|
+| K-1 | Eichinvarianter Messschritt M = A_h K A_h | Nulltest < 1e-10, alte Variante als Negativkontrolle | F-7.2 |
+| K-2 | Schwellenwahl in der optimalen Menge (F10) | Test mit dem Gegenbeispiel des Gutachtens | F-7.4 |
+| K-3 | Fig. 3(e) exakt über Gl. (27) | 1.5e-5 / 9.5e-6 der Skala (VAL4) | F-7.3 |
+| K-4 | EXP-K1 und EXP-K2: Decodervergleich neu, gepaart, Auswahl nur auf Kalibrierdaten | siehe §3 | F-7.5 bis F-7.9 |
+| K-5 | Claims zurückgenommen bzw. korrigiert, öffentliches Repo korrigiert (`8c88636`) | korrigierter Kurzclaim, §5 | F-7.13 |
+| K-6 | Kippwahrscheinlichkeit (F15), Checkpunkte und Fehlerfunktion (F17), Laufmanifeste (F14), `ENVIRONMENT.md` | zwei neue Tests, Manifeste aller Läufe | F-7.14 |
+
+## 3. Ergebnisse
+**Decodervergleich (EXP-K1/K2).** ω ∈ {11.99, 12.01}, τ ∈ {∞, 15 µs, 5 µs}, je 2000 Test-Records pro Parität, Bayes auf Filterbin 0.2 mit numerischem Rand (Abbildung `abbildungen/decodervergleich_gepaart.png`):
+
+| Punkt | L* (auf Kalibrierdaten gewählt) | Δ = P(L*) − P(Bayes) | simultanes 95-%-Intervall inkl. Rand |
+|---|---|---|---|
+| 11.99 / ∞ | MF nominal | 0.05 pp | −0.23 … 0.33 pp |
+| 11.99 / 15 µs | MF mit Γ | 1.25 pp | 0.00 … 2.50 pp |
+| 11.99 / 5 µs | MF mit Γ | 1.63 pp | 0.30 … 2.95 pp |
+| 12.01 / ∞ | MF nominal | 0.28 pp | −0.18 … 0.73 pp |
+| **12.01 / 15 µs (Primärpunkt)** | MF mit Γ | **0.95 pp** | −0.25 … 2.15 pp; einseitig **≥ +0.02 pp** |
+| 12.01 / 5 µs | MF mit Γ | 1.03 pp | −0.25 … 2.30 pp |
+
+- Bayes-Vorteil am Primärpunkt nach Regel bestätigt, aber knapp; „> 2 pp“ nicht erfüllt; „< 2 pp überall“ nicht gezeigt.
+- Ohne Paritätswechsel gibt es keinen messbaren Vorteil.
+
+**Messzeit (K1-C/K2-C).** Siehe `abbildungen/messzeit_korrigiert.png` mit der x-Achse T/τ:
+- Bayes bleibt nach seiner kalibrierten Messzeit bis 8 µs flach (Obergrenzen < 1 pp).
+- Boxcar und MF nominal steigen an (+1.6 bis +9.2 pp).
+- MF mit Γ steigt bei 15 µs ebenfalls an (+2.3/+1.2 pp), bei 5 µs unentschieden.
+- Das passt zur Präfix-Dominanz aus dem Gutachten (F05): Ein exakter Filter der Anfangsparität kann mit mehr Daten nicht schlechter werden, lineare Verfahren schon.
+
+**Exakte Rechnung ohne Monte Carlo (N1, VAL12).** Boxcar bei 11.99 und τ = 15 µs: 15.18 % (4 µs) und 19.48 % (8 µs), identisch mit der unabhängigen Rechnung des Gutachtens. Die exakten Score-Verteilungen (`abbildungen/score_verteilung.png`) zeigen den Mechanismus: Paritätswechsel füllen die Lücke zwischen den beiden Score-Maxima. Mit wachsender Messzeit wächst dieser Anteil, und eine feste Schwelle verliert.
+
+**Reproduktion.** Fig. 3(a)/(e) semiklassisch auf ≤ 1.5e-4 des Kurvenmaßstabs, Fig. 3(e) exakt über Gl. (27) auf 1.5e-5 (`abbildungen/reproduktion_fig3.png`). Fig. 3(a) exakt und Fig. 3(c) bleiben offen (F-1.3).
+
+## 4. Startportfolio
+| Weg | Stand | Ergebnis |
+|---|---|---|
+| N1 (exakte Fehlerraten) | Methode und VAL12 fertig, als Gegenprobe in K1 und K-5 verwendet | Freigabe-Vergleich gegen E3/P1 und die deterministischen T*(τ)-Karten (Test der Regel „T* ≈ τ/3“) **offen** |
+| N2 | = K-1 | abgeschlossen |
+| A1/A2 (messabhängige Wechselrate) | Phase 1 intern abgeschlossen | noch nicht veröffentlicht |
+| D1 (Endparität) | intern registriert, nicht begonnen | Basissatz (K1-Records, gespeichert) liegt vor; keine neue Simulation nötig |
+| X1 (Kitaev-Daten) | intern registriert, Phase 0 (Datenzugang) nicht begonnen | — |
+
+## 5. Gültiger Kurzclaim (Stand G7)
+„Im nominellen Zweitor-Homodynmodell bei starker Kopplung, η = 0.5 und Zusatzbudget 0.3 hat die stationär gewählte Frequenz 11.99 bei rund 2 und 4 µs für alle drei untersuchten Decoder den kleinsten beobachteten Fehler unter fünf Frequenzen. Unter symmetrischen Paritätswechseln mit 15 µs mittlerer Verweilzeit (effektives Ratenszenario) steigt der Fehler eines Boxcar-Decoders der Anfangsparität bei 11.99 von 15.2 % nach 4 µs auf 19.5 % nach 8 µs (exakte Rechnung ohne Monte Carlo). Mit eichinvariantem Filter, gepaarter Statistik und Verfahrenswahl nur auf Kalibrierdaten ist der Bayes-Filter am vorab benannten Primärpunkt (12.01, 15 µs) dem besten linearen Decoder um 0.95 pp überlegen (einseitige 95-%-Untergrenze einschließlich numerischem Rand +0.02 pp); an den übrigen Punkten mit Wechseln beträgt der Vorteil 1.0–1.6 pp, ohne Wechsel höchstens 0.3 pp. Nach der kalibrierten Messzeit bleibt der Bayes-Filter bis 8 µs flach, Boxcar und nomineller Matched Filter steigen an.“
+
+## 6. Offene Gutachtenpunkte (nicht in K-1 bis K-6)
+| ID | Inhalt | Einordnung |
+|---|---|---|
+| F03 | Das nachträgliche Gauß-Gate in E3 ist keine allgemeine untere Schranke | Dokumentation; E3-Lauf-2-Ergebnisse unberührt, da Gate erfüllt |
+| F05 (Rest) | Anfangs-, End- und Momentanparität getrennt auswerten | Endparität = D1 |
+| F07 | P1-Gültigkeitsgate: Lesart z < +4 gegen \|z\| < 4, Gates nicht maschinell erzwungen | Dokumentation; ab K1 werden Gates maschinell geprüft (`gates.json`) |
+| F08 | P2 ergebnisabhängig ausgelöst, Präregistrierung öffentlich nicht zeitlich belegbar | in Bericht 6 und README offen benannt |
+| F11 | Cutoff 8 umgeht in Produktion den stationären Wächter (p₇ ≈ 1e-7) | kleine Konvergenzprüfung (Cutoff 8/12 auf Scores), offen |
+| F16 | VAL9-Fenster enden bei T = 200; VAL7 ohne angekündigte unabhängige `smesolve`-Prüfung | Testpflege, offen |
+| F19 | Gemeinsamer Generator (`qt.liouvillian`) in mehreren Prüfpfaden | N1 ist unabhängig von der Trajektoriendiskretisierung, nicht vom Generator; offen |
+
+## 7. Grenzen
+- Die K1-Testrecords wurden für K2 erneut verwendet, ohne neue Auswahl. Eine unabhängige Bestätigung ist das nicht.
+- Der numerische Rand nimmt einen Fehler mindestens erster Ordnung in der Binbreite an; mit zwei Binbreiten ist das nicht prüfbar.
+- Paritätswechsel sind symmetrisch, antriebsunabhängig und effektiv; ein Gerätevergleich fehlt.
+
+## 8. Vorschlag zu G7 (zur Freigabe)
+1. **Etappe 7 abschließen.** Korrektur-Track erledigt, öffentliches Repo korrigiert.
+2. **Portfolio nach Kosten und Aussagekraft:**
+   - **N1-Karten** (deterministisch, Stunden, keine Monte-Carlo-Statistik): Sie entscheiden die zurückgenommene Regel „T* ≈ τ/3“ exakt für den Boxcar-Decoder. Kleinster Aufwand, klarer Abschluss einer offenen Frage.
+   - **D1 Endparität** (nutzt die gespeicherten K1-Records, keine neue Simulation): beantwortet die für Fehlerkorrektur relevante Frage, bei der der Wonham-Filter strukturell im Vorteil sein sollte (F05).
+   - **Etappe 4 (ML-Decoder)** nicht wieder aufnehmen: Ein gelernter Decoder kann den Bayes-Filter höchstens erreichen; die Lücke linear–Bayes (≈ 1 pp) rechtfertigt den Aufwand nicht.
+3. **Kleine Restpunkte** F11 und F16 bei Gelegenheit; F03/F07/F08 sind dokumentiert.
+4. **Abbruchkriterium:** Nach höchstens zwei weiteren Wegen folgt ein Abschlussbericht. Weitere Optimierung desselben Modells ohne neue Frage ist ausgeschlossen.

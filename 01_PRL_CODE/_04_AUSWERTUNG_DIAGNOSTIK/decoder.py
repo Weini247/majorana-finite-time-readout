@@ -74,12 +74,23 @@ def _wilson(k: int, n: int, z: float) -> tuple[float, float]:
     return max(0.0, mitte - breite), min(1.0, mitte + breite)
 
 
+def fehleranzeige(score: np.ndarray, s: Schwelle, paritaet: int) -> np.ndarray:
+    """Fehleranzeige je Record (True = falsch entschieden) mit derselben Gleichheitsregel wie `bewerte`.
+
+    Entscheidung +1 genau dann, wenn score > wert (plus_oben) bzw. score < wert (sonst); ein Score genau auf
+    der Schwelle wird also als -1 entschieden. Für Tests und Diagnosen ist nur diese Funktion zu verwenden
+    (Gutachten F17: der frühere P1-Paartest wertete LLR = 0 anders als der primäre Klassifikator).
+    """
+    if paritaet not in (1, -1):
+        raise ValueError("paritaet muss +1 oder -1 sein")
+    plus = (score > s.wert) if s.plus_oben else (score < s.wert)
+    return ~plus if paritaet == 1 else plus
+
+
 def bewerte(score_plus: np.ndarray, score_minus: np.ndarray, s: Schwelle, konfidenz: float = 0.95) -> Fehlerrate:
     """P_err mit 95-%-Intervall: Wilson je Klasse, kombiniert als Mittel der Grenzen (konservativ)."""
-    if s.plus_oben:
-        k_plus = int(np.sum(score_plus <= s.wert)); k_minus = int(np.sum(score_minus > s.wert))
-    else:
-        k_plus = int(np.sum(score_plus >= s.wert)); k_minus = int(np.sum(score_minus < s.wert))
+    k_plus = int(np.sum(fehleranzeige(score_plus, s, 1)))
+    k_minus = int(np.sum(fehleranzeige(score_minus, s, -1)))
     z = norm.ppf(0.5 + konfidenz / 2)
     lp, up = _wilson(k_plus, score_plus.size, z)
     lm, um = _wilson(k_minus, score_minus.size, z)

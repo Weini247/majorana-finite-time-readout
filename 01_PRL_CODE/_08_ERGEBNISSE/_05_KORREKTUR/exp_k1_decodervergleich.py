@@ -50,9 +50,8 @@ def _git_hash() -> str:
 
 
 def _fehler(score, z, s: decoder.Schwelle):
-    """Fehleranzeige je Record, Gleichheitsregel wie decoder.bewerte."""
-    plus = (score > s.wert) if s.plus_oben else (score < s.wert)
-    return ~plus if z == 1 else plus
+    """Fehleranzeige je Record, Gleichheitsregel wie decoder.bewerte (seit K-6 dieselbe Funktion, verhaltensgleich)."""
+    return decoder.fehleranzeige(score, s, z)
 
 
 def _gepaart(fa, fb):

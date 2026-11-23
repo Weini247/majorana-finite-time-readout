@@ -306,7 +306,9 @@ def _llr_block(S_p, S_m, x_vec, d, rho0_p, rho0_m, dY_bins, dt_bin, checkpunkte)
     S = {+1: S_p, -1: S_m}
     llr = np.zeros(n)
     aus = np.zeros((n, len(checkpunkte)))
-    ziel = {k: i for i, k in enumerate(checkpunkte)}
+    ziel: dict[int, list[int]] = {}
+    for i, k in enumerate(checkpunkte):                    # Dubletten erlaubt: jede Spalte wird gefüllt (F17)
+        ziel.setdefault(k, []).append(i)
     for k in range(nbins):
         dY = dY_bins[:, k]
         erw = {z: np.real(x_vec @ W[z]) for z in (1, -1)}
@@ -318,7 +320,7 @@ def _llr_block(S_p, S_m, x_vec, d, rho0_p, rho0_m, dY_bins, dt_bin, checkpunkte)
                 raise TrajektorienFehler(f"Filter z={z}, Bin {k}: Spur <= 0")
             W[z] /= spur[None, :]
         if k + 1 in ziel:
-            aus[:, ziel[k + 1]] = llr
+            aus[:, ziel[k + 1]] = llr[:, None]
     return aus
 
 
@@ -334,7 +336,8 @@ def log_likelihood_quotient(kanal_plus: Messkanal, kanal_minus: Messkanal, dY_bi
     dl = (<x>_+ - <x>_-) dY - 1/2 (<x>_+^2 - <x>_-^2) dt,  x = c + c^dag (Wiseman-Milburn, Kap. 4/5).
     Die Filter laufen auf der Binbreite dt_bin (Rouchon-Ralph-Schritt mit dem summierten Inkrement); die
     Diskretisierung ist Teil des Decoders und wird über die Binbreite geprüft (V3-2/V3-3).
-    Rückgabe: (n_records, len(checkpunkte)), checkpunkte = Anzahl Bins (Standard: alle).
+    Rückgabe: (n_records, len(checkpunkte)). checkpunkte = Bin-Anzahlen k mit 1 <= k <= n_bins, beliebige
+    Reihenfolge, Dubletten erlaubt (Spalte i = LLR nach checkpunkte[i] Bins). Standard (None): nur das Recordende.
     """
     c_p, c_m = kanal_plus.beobachtet.full(), kanal_minus.beobachtet.full()
     if np.max(np.abs(c_p - c_m)) > 1e-14:

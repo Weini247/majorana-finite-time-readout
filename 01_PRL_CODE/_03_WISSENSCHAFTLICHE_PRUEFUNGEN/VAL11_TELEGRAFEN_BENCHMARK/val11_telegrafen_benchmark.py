@@ -23,6 +23,7 @@ from scipy.special import ndtr
 
 from _02_AUSFUEHRUNG.homodyn_trajektorien import Messkanal
 from _02_AUSFUEHRUNG.paritaetswechsel import log_likelihood_quotient_mit_wechsel, trajektorien_mit_wechsel
+from _04_AUSWERTUNG_DIAGNOSTIK import decoder
 
 CHI, KAPPA, E, ETA, CUTOFF = 0.1, 0.2, 0.14, 0.5, 15         # |alpha_ss| = 1, chi = kappa/2
 DT, T, BIN = 0.2, 20.0, 1
@@ -97,8 +98,9 @@ class Val11TelegrafenBenchmark(unittest.TestCase):
             dY = self.daten[GAMMA][z]
             llr = log_likelihood_quotient_mit_wechsel(self.k[1], self.k[-1], GAMMA, dY, DT * BIN, block=500,
                                                       prozesse=2)[:, 0]
-            bayes_falsch = z * llr < 0
-            box_falsch = z * dY.sum(axis=1) > 0
+            # F17: Fehleranzeigen mit derselben Gleichheitsregel wie decoder.bewerte (Boxcar: Plus hat negatives Signal)
+            bayes_falsch = decoder.fehleranzeige(llr, decoder.Schwelle(0.0, True), z)
+            box_falsch = decoder.fehleranzeige(dY.sum(axis=1), decoder.Schwelle(0.0, False), z)
             diff = bayes_falsch.astype(float) - box_falsch.astype(float)       # gepaarter Vergleich
             self.assertLess(diff.mean() / (diff.std(ddof=1) / math.sqrt(NTRAJ)), Z_MAX, z)
 

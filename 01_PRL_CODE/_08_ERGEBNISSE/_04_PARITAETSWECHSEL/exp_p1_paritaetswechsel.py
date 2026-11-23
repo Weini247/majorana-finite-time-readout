@@ -48,6 +48,13 @@ def _gewichte(k, gamma, T_max, dtb):
     return np.interp(mitten, zeiten, mu[1] - mu[-1])
 
 
+def _paar_z(d: np.ndarray) -> float:
+    """Gepoolter Paardifferenz-z. Konstante Differenzen: 0 nur bei d ≡ 0, sonst ±inf (Gutachten F17)."""
+    if d.std() > 0:
+        return float(d.mean() / (d.std(ddof=1) / math.sqrt(d.size)))
+    return 0.0 if d.mean() == 0 else math.copysign(math.inf, float(d.mean()))
+
+
 def _scores(dY, w_nom, w_gam, checks):
     """Lineare Decoder-Scores je Checkpunkt: dict decoder -> (n, len(checks))."""
     starts = [0] + list(checks[:-1])                   # Segmentsummen statt voller kumulierter Kopien (Speicher)
@@ -119,15 +126,14 @@ def punkt(m, ap, lebensdauer_us, seed, T_werte, ntraj, omega=OMEGA):
     gepaart = []
     for i in range(len(T_werte)):
         d = []
+        s = decoder.kalibriere_schwelle(kal[1][0]["bc"][:, i], kal[-1][0]["bc"][:, i])
         for z in (1, -1):
-            b_falsch = z * test[z][0]["bayes"][:, i] < 0
-            s = decoder.kalibriere_schwelle(kal[1][0]["bc"][:, i], kal[-1][0]["bc"][:, i])
-            sc = test[z][0]["bc"][:, i]
-            vp = (sc > s.wert) if s.plus_oben else (sc < s.wert)
-            bc_falsch = ~vp if z == 1 else vp
+            # F17: dieselbe Fehlerfunktion wie der primäre Klassifikator (LLR = 0 zählt wie in `bewerte`)
+            b_falsch = decoder.fehleranzeige(test[z][0]["bayes"][:, i], decoder.Schwelle(0.0, True), z)
+            bc_falsch = decoder.fehleranzeige(test[z][0]["bc"][:, i], s, z)
             d.append(b_falsch.astype(float) - bc_falsch.astype(float))
         d = np.concatenate(d)
-        gepaart.append(float(d.mean() / (d.std(ddof=1) / math.sqrt(d.size))) if d.std() > 0 else 0.0)
+        gepaart.append(_paar_z(d))
     gueltig = {"llr_mittel": llr_mittel, "llr_zur_wahren_paritaet": bool(llr_mittel[1] > 0 > llr_mittel[-1]),
                "gekippt_ende": gekippt_ende, "gekippt_erwartet": erwartet,
                "gekippt_z": (gekippt_ende - erwartet) / math.sqrt(max(erwartet * (1 - erwartet), 1e-12) / (2 * ntraj)),

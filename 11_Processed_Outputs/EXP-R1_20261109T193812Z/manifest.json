@@ -1,0 +1,52 @@
+{
+  "erstellt_utc": "2026-11-09T19:39:13.874454+00:00",
+  "umgebung": {
+    "git_head": "unbekannt",
+    "git_dirty": true,
+    "lockfile_sha256": "541021bc5c609c653a2caa163ae82805012b3ff38e4270b72a0d07b89e12c37d",
+    "python": "3.12.10",
+    "plattform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "qutip": "5.3.1",
+    "matplotlib": "3.11.2",
+    "float": "float64/complex128"
+  },
+  "lauf_id": "EXP-R1_20261109T193812Z",
+  "experiment": "EXP-R1",
+  "konvention_lambda0": "gewoehnlich",
+  "I0": 1e-06,
+  "cutoff": 12,
+  "modell_stark": {
+    "t0": 5.0,
+    "t1": 1.0,
+    "phi": 0.0,
+    "epsilon": 0.0,
+    "omega0": 11.99,
+    "lam": 0.1,
+    "kappa_in": 0.02,
+    "kappa_out": 0.02,
+    "gamma": 0.003,
+    "gamma_phi": 0.1,
+    "temperatur": 3.125492868
+  },
+  "modell_schwach": {
+    "t0": 5.0,
+    "t1": 1.0,
+    "phi": 0.0,
+    "epsilon": 6.0,
+    "omega0": 16.0,
+    "lam": 0.25,
+    "kappa_in": 0.02,
+    "kappa_out": 0.02,
+    "gamma": 0.015,
+    "gamma_phi": 0.05,
+    "temperatur": 3.125492868
+  },
+  "eingaben_sha256": {
+    "fig3a.dat": "cd71b6040381d7a9d84aa32e8effdd1e5718bfb3f610c067617a8ecc0d7a40e4",
+    "fig3e.dat": "d0e9d1e062df48b8343c8087ccdab85983bb418252f9a1b2f63eb279baab66f6",
+    "fig3c.dat": "182cf5c065dbbe0b6d51bf06f36ee62d7779c85392614777dc88ee942cd4a98e"
+  },
+  "referenzdaten": "S. M. Benjadi, R. Egger, Parity readout in Majorana box qubits from the dispersive to the resonant regime [Data set], Zenodo (2026), doi:10.5281/zenodo.20623730"
+}

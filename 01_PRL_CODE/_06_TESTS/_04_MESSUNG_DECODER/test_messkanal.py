@@ -6,6 +6,7 @@ import qutip as qt
 
 from _02_AUSFUEHRUNG.homodyn_trajektorien import (Messkanal, log_likelihood_quotient, messkanal_rwa, trajektorien,
                                                   trajektorien_referenz)
+from _02_AUSFUEHRUNG.paritaetswechsel import log_likelihood_quotient_mit_wechsel
 from _03_WISSENSCHAFTLICHE_PRUEFUNGEN.referenzfaelle import buendel, modell_stark
 
 
@@ -64,6 +65,25 @@ class MesskanalVertrag(unittest.TestCase):
         b = trajektorien(kanal, T=2.0, dt=0.1, ntraj=25, seed=9, bin_schritte=5, block=10, prozesse=2).dY_bins
         self.assertEqual(a.shape, (25, 4))
         self.assertTrue(np.array_equal(a, b))
+
+    def test_checkpunkte_mit_dubletten_und_standard_nur_ende(self) -> None:
+        # Gutachten F17: Dubletten füllen jede Spalte, None liefert nur das Recordende; gilt für beide Filter
+        c, rho0 = 0.3 * qt.destroy(2), qt.basis(2, 1).proj()
+        k_p = Messkanal(H=0.2 * qt.sigmay(), unbeobachtet=(), beobachtet=c, rho0=rho0)
+        k_m = Messkanal(H=-0.2 * qt.sigmay(), unbeobachtet=(), beobachtet=c, rho0=rho0)
+        dY = trajektorien(k_p, T=8.0, dt=0.4, ntraj=6, seed=17, bin_schritte=1).dY_bins       # 20 Bins
+        for gamma in (None, 0.05):
+            def llr(punkte):
+                if gamma is None:
+                    return log_likelihood_quotient(k_p, k_m, dY, 0.4, checkpunkte=punkte)
+                return log_likelihood_quotient_mit_wechsel(k_p, k_m, gamma, dY, 0.4, checkpunkte=punkte)
+            einfach, doppelt, ende = llr([3, 7, 20]), llr([7, 3, 3, 20]), llr(None)
+            self.assertEqual(ende.shape, (6, 1))
+            self.assertTrue(np.array_equal(ende[:, 0], einfach[:, 2]))
+            self.assertTrue(np.array_equal(doppelt[:, 1], einfach[:, 0]))
+            self.assertTrue(np.array_equal(doppelt[:, 2], einfach[:, 0]))
+            self.assertTrue(np.array_equal(doppelt[:, 0], einfach[:, 1]))
+            self.assertGreater(np.min(np.abs(doppelt[:, 1])), 0.0)                             # keine Nullspalte
 
     def test_ungueltige_zeitaufteilung_wird_abgelehnt(self) -> None:
         kanal, _ = messkanal_rwa(self.b, eta=1.0, theta=0.0)

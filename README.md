@@ -45,9 +45,9 @@ The working point is calibrated on the nominal model and evaluated with flux pha
 
 ### 4. Parity switching during the measurement (stage 6, corrected in stage 7)
 
-![Error rate vs. measurement time under parity switching](abbildungen/paritaetswechsel_messzeit.png)
+![Error rate vs. measurement time under parity switching, corrected filter](abbildungen/messzeit_korrigiert.png)
 
-Parity switches are modelled as a symmetric telegraph process with rate Γ_qp acting on the joint state of both parity sectors; the decoded quantity is the initial parity. The lifetimes are effective switching scenarios from 5 µs to > 1 ms, motivated by reported time scales (14.5 µs for an internal X-loop process in a tetron device, > 1 ms in a Kitaev chain; literature register, section G). Validation: bit-identical reduction to the switch-free code at Γ_qp = 0, the trajectory mean against the coupled master equation, telegraph statistics, filter calibration, and an independent classical Monte-Carlo benchmark in the dispersive limit (VAL10, VAL11). The Bayesian curves in the figure use the earlier filter step.
+Parity switches are modelled as a symmetric telegraph process with rate Γ_qp acting on the joint state of both parity sectors; the decoded quantity is the initial parity. The lifetimes are effective switching scenarios from 5 µs to > 1 ms, motivated by reported time scales (14.5 µs for an internal X-loop process in a tetron device, > 1 ms in a Kitaev chain; literature register, section G). Validation: bit-identical reduction to the switch-free code at Γ_qp = 0, the trajectory mean against the coupled master equation, telegraph statistics, filter calibration, and an independent classical Monte-Carlo benchmark in the dispersive limit (VAL10, VAL11). The figure shows the stage-7 data (EXP-K1, Bayesian filter on bin 0.2 from EXP-K2) against the dimensionless time T/τ; the crosses are exact boxcar values without Monte Carlo. The original stage-6 figure with the earlier filter remains in `abbildungen/paritaetswechsel_messzeit.png`.
 
 | Parity lifetime | Minimum error (EXP-P1) | Best T, rate-blind decoders (coarse grid) | Best linear − Bayes, paired (EXP-K2, ω = 11.99) |
 |---|---|---|---|
@@ -59,6 +59,8 @@ Parity switches are modelled as a symmetric telegraph process with rate Γ_qp ac
 
 With the corrected filter, the Bayesian error at its calibrated measurement time is 13.2 % (15 µs) and 21.6 % (5 µs) at ω = 11.99 (EXP-K2). At ω = 12.01 the paired advantage is 0.28 / 0.95 / 1.03 pp for ∞ / 15 / 5 µs. Whether it stays below 2 pp at all six tested points is not shown: the simultaneous upper bounds reach 2.95 pp.
 
+![Paired decoder comparison](abbildungen/decodervergleich_gepaart.png)
+
 At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) have a significant optimum in the measurement time: between their calibrated time and 8 µs their error rises by 1.6 to 9.2 pp (paired, EXP-K1). The matched filter with rate-aware weights also rises at 15 µs (+2.3 pp at 11.99, +1.2 pp at 12.01) and is undecided at 5 µs. Only the Bayesian filter stays flat (upper bounds below 1 pp, EXP-K1 and EXP-K2). On this coarse time grid, the best time of the rate-blind decoders was about a third of the parity lifetime; this is not a general rule. Neighbouring drive frequencies (11.97, 12.01) remained worse than 11.99 under switching (EXP-P2, smallest observed gap 1.8 pp, descriptive).
 
 ### 5. Corrections after the external review (stage 7)
@@ -66,8 +68,12 @@ At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) ha
 - **Filter step.** The exact-exponential measurement step depended on the free choice of the energy zero at finite bin width (RMS log-likelihood ratio 0.21 at bin 0.4). It is replaced by a gauge-invariant symmetric step, guarded by an energy-shift null test (< 1e-10) (F-7.2).
 - **Statistics.** Decoder differences are evaluated per record and paired, with one-sided 95 % bounds and Bonferroni correction. Decoder and measurement time are chosen on calibration data only; test data are opened once. The threshold choice is fixed (F-7.4, EXP-K1).
 - **Numerical margin.** Filter bins 0.4 and 0.2 differed by up to 0.15 pp. EXP-K2 repeats the Bayesian filter on bin 0.2 and carries the remaining discretisation error as an explicit margin in every decision (F-7.5, F-7.8).
-- **Exact error rates without Monte Carlo.** Boxcar and fixed-weight matched-filter error rates under switching follow from a tilted Liouvillian and Fourier inversion (`score_verteilung.py`, VAL12, EXP-N1). They reproduce the reviewer's independent values 0.1285 / 0.0523 (no switching, 2 / 4 µs) and 0.1518 / 0.1948 (15 µs, 4 / 8 µs).
+- **Exact error rates without Monte Carlo.** Boxcar and fixed-weight matched-filter error rates under switching follow from a tilted Liouvillian and Fourier inversion (`score_verteilung.py`, VAL12, EXP-N1). They reproduce the reviewer's independent values 0.1285 / 0.0523 (no switching, 2 / 4 µs) and 0.1518 / 0.1948 (15 µs, 4 / 8 µs). The exact score distributions below show why a fixed threshold loses with time under switching: switches fill the gap between the two peaks.
+
+  ![Exact boxcar score distributions](abbildungen/score_verteilung.png)
 - **Fig. 3(e).** The exact weak-coupling reference columns follow from Eq. (27) of the paper and are reproduced to 1.5e-5 (magnitude) and 9.5e-6 (phase) of the scale (VAL4, F-7.3). The earlier "not reproduced" statement compared against a different (RWA) model.
+
+  ![Reproduction of Fig. 3(a)/(e)](abbildungen/reproduktion_fig3.png)
 - **Telegraph step.** The per-step switching probability is now the odd-jump probability (1 − e^{−2Γh})/2.
 - **Reduced telegraph model.** `telegraf_fourier.py` (VAL13) computes weighted-score error rates in a reduced telegraph model whose parameters are taken from the quantum calculation. It is tooling for follow-up work and enters none of the results above.
 
@@ -84,7 +90,7 @@ At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) ha
 - **Pre-registration:** each experiment (`02_FORSCHUNGSDOKUMENTATION/_03_EXPERIMENTE/EXP-*.md`) states its question, grid, statistics and decision rule before any computation. From stage 7 on, registrations are committed in a private working repository before each run, and the run manifest records that commit hash. The public repository receives them together with the results, so the order cannot be verified from the public history alone.
 - **Findings register** (`02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md`) with explicit status labels: VERIFIED / REPRODUCED / HYPOTHESIS / OPEN / FAILED / BLOCKED. Negative results, failed runs and corrections stay documented.
 - **Documented failures:** the first run of the main experiment (EXP-E3, run 1) was invalid. A linearised Rouchon–Ralph step was too coarse away from resonance and produced an apparent matched filter *below* the Gaussian bound, which is impossible. The integrator now uses the exact non-Hermitian propagator; VAL9 guards against this case (finding F-3.4). The second failure, the energy-zero dependence of the filter step, was found by the external review (F-7.2, see above).
-- **77 automated checks:** 39 unit tests and 38 scientific validations (VAL0–VAL13), covering the steady state against independent solvers, cutoff convergence, a dispersive SNR reference (Smith et al. 2020), the trajectory ensemble against the master equation, the Bayesian filter in the linear limit, exact score distributions with parity switching, and the reduced telegraph model.
+- **79 automated checks:** 41 unit tests and 38 scientific validations (VAL0–VAL13), covering the steady state against independent solvers, cutoff convergence, a dispersive SNR reference (Smith et al. 2020), the trajectory ensemble against the master equation, the Bayesian filter in the linear limit, exact score distributions with parity switching, and the reduced telegraph model.
 
 ## Reproducing
 
@@ -94,12 +100,13 @@ Requires Python 3.12. Pinned dependencies are in `01_PRL_CODE/_05_INFRASTRUKTUR/
 python -m venv _UMGEBUNG/venv
 _UMGEBUNG/venv/Scripts/python -m pip install -r 01_PRL_CODE/_05_INFRASTRUKTUR/requirements-lock.txt
 cd 01_PRL_CODE
-../_UMGEBUNG/venv/Scripts/python -B -m _05_INFRASTRUKTUR.run_checks --scope all   # all 77 checks (~15 min)
+../_UMGEBUNG/venv/Scripts/python -B -m _05_INFRASTRUKTUR.run_checks --scope all   # all 79 checks (~15 min)
 ../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_readme           # README figures from committed CSVs
 ../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_etappe6          # stage-6 figure
+../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_etappe7          # stage-7 figures (--score-rechnen recomputes the score densities, ~10 min)
 ```
 
-Experiment scripts live in `01_PRL_CODE/_08_ERGEBNISSE/`, one subfolder per stage (e.g. `_05_KORREKTUR/exp_k1_decodervergleich.py`). The full trajectory runs take hours to more than a day on a desktop CPU. Their processed outputs are committed in `11_Processed_Outputs/`. For EXP-K1 and EXP-K2 this includes the run manifest (parameters, seeds, software versions, commit hash of the private working repository) and the per-record paired error indicators; for earlier runs the manifests are not yet published.
+Experiment scripts live in `01_PRL_CODE/_08_ERGEBNISSE/`, one subfolder per stage (e.g. `_05_KORREKTUR/exp_k1_decodervergleich.py`). The full trajectory runs take hours to more than a day on a desktop CPU. Their processed outputs are committed in `11_Processed_Outputs/`, each with its run manifest (parameters, seeds, software versions, lockfile hash, and the commit hash of the private working repository, which cannot be resolved in this public history; `git_dirty` also counts untracked files). Per-record paired error indicators exist from EXP-K1 on; for E3, P1 and P2 only aggregates are stored. Details, including the fixed EXP-E2 dependency of later runs, are in `01_PRL_CODE/_05_INFRASTRUKTUR/ENVIRONMENT.md`.
 
 ## Repository layout
 
@@ -121,7 +128,7 @@ Folder and file names are German; see [GLOSSAR.md](GLOSSAR.md) for English trans
 | `11_Processed_Outputs/` | Processed results per run |
 | `abbildungen/` | Figures of this README |
 
-Start reading at `02_FORSCHUNGSDOKUMENTATION/_04_BERICHTE/ETAPPE_3_BERICHT.md` (stage 3 report), `ETAPPE_6_BERICHT.md` (stage 6 report with the corrected short claim in section 4) and `02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md` (findings).
+Start reading at `02_FORSCHUNGSDOKUMENTATION/_04_BERICHTE/ETAPPE_3_BERICHT.md` (stage 3 report), `ETAPPE_6_BERICHT.md` (stage 6 report with the corrected short claim in section 4), `ETAPPE_7_BERICHT.md` (stage 7 report: corrections, open review points, next steps) and `02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md` (findings).
 
 ## References and data
 

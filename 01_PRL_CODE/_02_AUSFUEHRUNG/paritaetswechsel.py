@@ -181,7 +181,9 @@ def _llr_block_wechsel(S, x_vec, d, rho0, p_wechsel, dY_bins, dt_bin, checkpunkt
     W = {h: {h: np.repeat(rho0[h][:, None], n, axis=1), -h: None} for h in (1, -1)}
     llr = np.zeros(n)
     aus = np.zeros((n, len(checkpunkte)))
-    ziel = {k: i for i, k in enumerate(checkpunkte)}
+    ziel: dict[int, list[int]] = {}
+    for i, k in enumerate(checkpunkte):                    # Dubletten erlaubt: jede Spalte wird gefüllt (F17)
+        ziel.setdefault(k, []).append(i)
     for k in range(nbins):
         dY = dY_bins[:, k]
         erw = {}
@@ -205,7 +207,7 @@ def _llr_block_wechsel(S, x_vec, d, rho0, p_wechsel, dY_bins, dt_bin, checkpunkt
                 if W[h][z] is not None:
                     W[h][z] /= spur[None, :]
         if k + 1 in ziel:
-            aus[:, ziel[k + 1]] = llr
+            aus[:, ziel[k + 1]] = llr[:, None]
     return aus
 
 
@@ -219,7 +221,8 @@ def log_likelihood_quotient_mit_wechsel(kanal_plus: Messkanal, kanal_minus: Mess
     """ln[P(Record | Anfangsparität +1) / P(Record | Anfangsparität -1)] mit Paritätswechsel (Wonham-artig).
 
     Für gamma_qp = 0 identisch mit homodyn_trajektorien.log_likelihood_quotient (V6-1).
-    Rückgabe: (n_records, len(checkpunkte)), checkpunkte = Anzahl Bins (Standard: alle).
+    Rückgabe: (n_records, len(checkpunkte)). checkpunkte = Bin-Anzahlen k mit 1 <= k <= n_bins, beliebige
+    Reihenfolge, Dubletten erlaubt. Standard (None): nur das Recordende.
     """
     _pruefe_kanaele(kanal_plus, kanal_minus)
     if gamma_qp < 0:

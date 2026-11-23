@@ -38,6 +38,18 @@ class DecoderVertrag(unittest.TestCase):
         s2 = decoder.kalibriere_schwelle(-sp, -sm)          # Richtung vertauscht
         self.assertAlmostEqual(decoder.bewerte(-sp, -sm, s2).p_err, 0.25)
 
+    def test_fehleranzeige_gleicht_bewerte_auch_auf_der_schwelle(self) -> None:
+        # Gutachten F17: Tests und Diagnosen nutzen dieselbe Gleichheitsregel wie der primäre Klassifikator
+        sp, sm = np.array([-1.0, 0.0, 0.0, 2.0]), np.array([-2.0, 0.0, 1.0, 3.0])
+        for s in (decoder.Schwelle(0.0, True), decoder.Schwelle(0.0, False)):
+            fa_p, fa_m = decoder.fehleranzeige(sp, s, 1), decoder.fehleranzeige(sm, s, -1)
+            self.assertAlmostEqual(decoder.bewerte(sp, sm, s).p_err, 0.5 * (fa_p.mean() + fa_m.mean()))
+        llr0 = np.array([0.0])                              # LLR genau 0: Plus falsch, Minus richtig
+        self.assertTrue(decoder.fehleranzeige(llr0, decoder.Schwelle(0.0, True), 1)[0])
+        self.assertFalse(decoder.fehleranzeige(llr0, decoder.Schwelle(0.0, True), -1)[0])
+        with self.assertRaises(ValueError):
+            decoder.fehleranzeige(llr0, decoder.Schwelle(0.0, True), 0)
+
     def test_gauss_vorhersage_ohne_trennung_ist_raten(self) -> None:
         mu = np.ones(50)
         self.assertAlmostEqual(float(decoder.gauss_vorhersage(mu, mu, 0.1)[-1]), 0.5, places=12)
