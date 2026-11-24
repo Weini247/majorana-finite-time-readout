@@ -8,6 +8,8 @@ This is a **pre-registered null result** for the working-point question, not a c
 
 **Stage 6** adds quasiparticle poisoning (random parity switches during the measurement); **stage 7** re-tests the decoder claims after an external review. Under symmetric switches with a 15 µs mean dwell time, the error of a boxcar decoder rises from 15.2 % at 4 µs to 19.5 % at 8 µs (exact calculation, no Monte Carlo). With switches, the Bayesian filter beats the best linear decoder by about 1 to 1.6 percentage points (pp). At the pre-registered primary point (ω = 12.01, 15 µs) the advantage is 0.95 pp, with a one-sided 95 % lower bound of +0.02 pp after including the numerical margin. Without switches the difference is at most 0.3 pp. After its calibrated measurement time, only the Bayesian filter stays flat up to 8 µs.
 
+**Stage 7, continued (2026-11-24).** Exact maps of the optimal boxcar measurement time refute the stage-6 rule of thumb "T* ≈ τ/3": T* grows sublinearly with the parity lifetime τ (T*/τ falls from 0.39 at 5 µs to 0.076 at 100 µs). For the *final* parity, a matched filter with exponentially forgetting weights comes within 2 pp of the full Bayesian filter (pre-registered null result). An analytic path-conditioned Gaussian mixture describes the exact boxcar error under switching to about 10⁻³ pp for τ = 1–300 µs; it was proposed externally in a blind test and verified in this project, including a pre-registered out-of-sample test.
+
 > **Correction (2026-11-23).** Versions of this README up to commit `da73cae` stated that the Bayesian filter never beats the best linear decoder by more than 0.15 pp, that a plain linear matched filter loses at most about 1 pp, and that a rate-aware matched filter stays flat after the optimal measurement time. An external review showed that these statements rested on a filter step that depended on the choice of energy zero at finite bin width, on overlapping intervals instead of paired differences, and on picking the best decoder on test data. Stage 7 repeated the comparison with a corrected filter, fresh records, paired statistics and selection on calibration data only (EXP-K1, EXP-K2). The withdrawn statements are listed in `02_FORSCHUNGSDOKUMENTATION/_04_BERICHTE/ETAPPE_6_BERICHT.md`, section 4; the corrected findings are F-7.5 to F-7.9 and F-7.13 in `02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md`.
 
 ### Status
@@ -61,7 +63,7 @@ With the corrected filter, the Bayesian error at its calibrated measurement time
 
 ![Paired decoder comparison](abbildungen/decodervergleich_gepaart.png)
 
-At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) have a significant optimum in the measurement time: between their calibrated time and 8 µs their error rises by 1.6 to 9.2 pp (paired, EXP-K1). The matched filter with rate-aware weights also rises at 15 µs (+2.3 pp at 11.99, +1.2 pp at 12.01) and is undecided at 5 µs. Only the Bayesian filter stays flat (upper bounds below 1 pp, EXP-K1 and EXP-K2). On this coarse time grid, the best time of the rate-blind decoders was about a third of the parity lifetime; this is not a general rule. Neighbouring drive frequencies (11.97, 12.01) remained worse than 11.99 under switching (EXP-P2, smallest observed gap 1.8 pp, descriptive).
+At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) have a significant optimum in the measurement time: between their calibrated time and 8 µs their error rises by 1.6 to 9.2 pp (paired, EXP-K1). The matched filter with rate-aware weights also rises at 15 µs (+2.3 pp at 11.99, +1.2 pp at 12.01) and is undecided at 5 µs. Only the Bayesian filter stays flat (upper bounds below 1 pp, EXP-K1 and EXP-K2). On this coarse time grid, the best time of the rate-blind decoders was about a third of the parity lifetime; this is not a general rule (the exact maps in section 6 refute it). Neighbouring drive frequencies (11.97, 12.01) remained worse than 11.99 under switching (EXP-P2, smallest observed gap 1.8 pp, descriptive).
 
 ### 5. Corrections after the external review (stage 7)
 
@@ -77,6 +79,34 @@ At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) ha
 - **Telegraph step.** The per-step switching probability is now the odd-jump probability (1 − e^{−2Γh})/2.
 - **Reduced telegraph model.** `telegraf_fourier.py` (VAL13) computes weighted-score error rates in a reduced telegraph model whose parameters are taken from the quantum calculation. It is tooling for follow-up work and enters none of the results above.
 
+### 6. Exact optimal measurement time under switching (EXP-N1)
+
+![Exact optimal boxcar measurement time](abbildungen/optimale_messzeit_karten.png)
+
+With the exact method of section 5 (no Monte Carlo), the boxcar error rate was mapped over the measurement time for five parity lifetimes at ω = 11.99 and, descriptively, at 12.01. Before the maps were used, the method had to reproduce 40 archived Monte-Carlo points of EXP-E3 and EXP-P1 within their intervals; all 40 did. The maps are converged to better than 1e-13.
+
+| τ | 5 µs | 10 µs | 15 µs | 30 µs | 100 µs |
+|---|---|---|---|---|---|
+| optimal T* | 1.97 µs | 2.94 µs | 3.62 µs | 4.94 µs | 7.60 µs |
+| T*/τ | 0.39 | 0.29 | 0.24 | 0.16 | 0.076 |
+| minimum error | 24.30 % | 18.36 % | 15.12 % | 10.33 % | 4.72 % |
+
+T*/τ varies by a factor of 5.2 across these lifetimes, far beyond the pre-registered factor 1.5, so the rule "T* ≈ τ/3" from stage 6 is **refuted** (F-7.15). T* grows sublinearly, with a local exponent of about 0.45 (0.51 at 12.01).
+
+### 7. Decoding the final parity (EXP-D1)
+
+![Final-parity error rates](abbildungen/endparitaet_d1.png)
+
+For error correction, the parity at the *end* of the measurement matters more than the initial one. EXP-D1 compares a Bayesian filter of the current parity (validated against an explicit path sum, VAL14) with the best linear late-window decoder, chosen on calibration data only, on the stored EXP-K1 records (paired, 4000 test records per point). The Bayesian filter is 0 to 2 pp better, but nowhere by the pre-registered 2 pp: the largest simultaneous lower bound is 0.64 pp. This is a **null result**: a matched filter with exponentially forgetting weights is nearly optimal for the final parity (F-7.17). With switches the final-parity error saturates (22–26 % at τ = 5 µs), because old data say nothing about the present parity. Reporting the initial-parity decision as the final parity costs 13 to 24 pp at 8 µs.
+
+### 8. An analytic description of the boxcar error under switching (EXP-T1, EXP-T2)
+
+The exact boxcar error under switching is described by a **path-conditioned Gaussian mixture**: the number of switches is Poisson distributed, the time spent in the initial parity is Beta distributed, and each path contributes a Gaussian score built from exact ingredients of the quantum model (stationary signal levels, noise densities, start-up and switch transient areas). A correction from the exact switch-free error ("anchor") is added with weight e^{−T/τ}.
+
+- **Origin.** The approach was proposed by an external language model in a blind test: it received the model and the exact ingredients, but no error rates with switches and no optimal times (protocol in `ADR-0007_Externe_Theorieschritte.md`). A language model is not a citable source; its raw answer is not published.
+- **Checks in this project.** The derivation was checked equation by equation, the formula was reimplemented independently (`_07_EXAKTE_FEHLERRATEN/t1_nachrechnung.py`, with unit tests for its limiting cases), and it was tested against the exact maps: blind at τ = 5–100 µs to ≤ 0.0006 pp in the minimum error and ≤ 0.04 % in T* (F-7.16, F-7.18), then in a pre-registered out-of-sample test at τ = 1, 2, 3, 50 and 300 µs to ≤ 0.003 pp (F-7.19).
+- **Status.** Verified for τ = 1–300 µs at ω = 11.99, n̄ = 0.3 and the boxcar decoder only; open elsewhere. Most of its accuracy comes from the exact ingredients and the exact anchor: what it predicts is the switching part of the error, not the whole error from scratch.
+
 ## Scope and limits
 
 - **Model:** effective Majorana box–double dot–resonator model in the rotating-wave approximation with Lindblad dissipation. Parameters follow the strong-coupling set of Benjadi & Egger (t₀ = 5, t₁ = 1, λ = 0.1, κ = 0.04, Γ_φ = 0.1, γ = 0.003, 30 mK, in units of λ₀ = h · 0.2 GHz; 1/λ₀ ≈ 0.8 ns).
@@ -90,7 +120,7 @@ At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) ha
 - **Pre-registration:** each experiment (`02_FORSCHUNGSDOKUMENTATION/_03_EXPERIMENTE/EXP-*.md`) states its question, grid, statistics and decision rule before any computation. From stage 7 on, registrations are committed in a private working repository before each run, and the run manifest records that commit hash. The public repository receives them together with the results, so the order cannot be verified from the public history alone.
 - **Findings register** (`02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md`) with explicit status labels: VERIFIED / REPRODUCED / HYPOTHESIS / OPEN / FAILED / BLOCKED. Negative results, failed runs and corrections stay documented.
 - **Documented failures:** the first run of the main experiment (EXP-E3, run 1) was invalid. A linearised Rouchon–Ralph step was too coarse away from resonance and produced an apparent matched filter *below* the Gaussian bound, which is impossible. The integrator now uses the exact non-Hermitian propagator; VAL9 guards against this case (finding F-3.4). The second failure, the energy-zero dependence of the filter step, was found by the external review (F-7.2, see above).
-- **79 automated checks:** 41 unit tests and 38 scientific validations (VAL0–VAL13), covering the steady state against independent solvers, cutoff convergence, a dispersive SNR reference (Smith et al. 2020), the trajectory ensemble against the master equation, the Bayesian filter in the linear limit, exact score distributions with parity switching, and the reduced telegraph model.
+- **88 automated checks:** 46 unit tests and 42 scientific validations (VAL0–VAL14), covering the steady state against independent solvers, cutoff convergence, a dispersive SNR reference (Smith et al. 2020), the trajectory ensemble against the master equation, the Bayesian filter in the linear limit, exact score distributions with parity switching, the reduced telegraph model, the final-parity filter, and the limiting cases of the analytic error-rate formula.
 
 ## Reproducing
 
@@ -100,7 +130,7 @@ Requires Python 3.12. Pinned dependencies are in `01_PRL_CODE/_05_INFRASTRUKTUR/
 python -m venv _UMGEBUNG/venv
 _UMGEBUNG/venv/Scripts/python -m pip install -r 01_PRL_CODE/_05_INFRASTRUKTUR/requirements-lock.txt
 cd 01_PRL_CODE
-../_UMGEBUNG/venv/Scripts/python -B -m _05_INFRASTRUKTUR.run_checks --scope all   # all 79 checks (~15 min)
+../_UMGEBUNG/venv/Scripts/python -B -m _05_INFRASTRUKTUR.run_checks --scope all   # all 88 checks (~23 min)
 ../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_readme           # README figures from committed CSVs
 ../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_etappe6          # stage-6 figure
 ../_UMGEBUNG/venv/Scripts/python -B -m _09_ABBILDUNGEN.abbildungen_etappe7          # stage-7 figures (--score-rechnen recomputes the score densities, ~10 min)
@@ -116,16 +146,16 @@ Folder and file names are German; see [GLOSSAR.md](GLOSSAR.md) for English trans
 |---|---|
 | `01_PRL_CODE/_01_GRUNDLAGEN_FORMELN/` | Units, RWA operators, derived quantities, semiclassical formulas |
 | `01_PRL_CODE/_02_AUSFUEHRUNG/` | Steady-state solver, homodyne SME integrator, Bayesian filter, parity switching and Wonham filter, exact score distributions |
-| `01_PRL_CODE/_03_WISSENSCHAFTLICHE_PRUEFUNGEN/` | Scientific validations VAL0–VAL13 |
+| `01_PRL_CODE/_03_WISSENSCHAFTLICHE_PRUEFUNGEN/` | Scientific validations VAL0–VAL14 |
 | `01_PRL_CODE/_04_AUSWERTUNG_DIAGNOSTIK/` | Decoders, error metrics, Wilson intervals |
 | `01_PRL_CODE/_05_INFRASTRUKTUR/` | Configuration, provenance, test runner, dependencies |
 | `01_PRL_CODE/_06_TESTS/` | Unit tests |
-| `01_PRL_CODE/_08_ERGEBNISSE/` | Experiment scripts per stage: `_01_REPRODUKTION`, `_02_ENDLICHE_MESSZEIT`, `_03_BAYES_ROBUSTHEIT`, `_04_PARITAETSWECHSEL`, `_05_KORREKTUR` |
+| `01_PRL_CODE/_08_ERGEBNISSE/` | Experiment scripts per stage: `_01_REPRODUKTION`, `_02_ENDLICHE_MESSZEIT`, `_03_BAYES_ROBUSTHEIT`, `_04_PARITAETSWECHSEL`, `_05_KORREKTUR`, `_07_EXAKTE_FEHLERRATEN`, `_08_ENDPARITAET` |
 | `01_PRL_CODE/_09_ABBILDUNGEN/` | Figure scripts (from committed CSVs) |
 | `01_PRL_CODE/SCHWELLEN.md` | Every numerical tolerance with its justification |
 | `02_FORSCHUNGSDOKUMENTATION/` | Research plan, conventions, findings, experiment registrations, stage reports |
 | `03_Quellen/Referenzdaten_Zenodo_20623730/` | Reference data of Benjadi & Egger (CC-BY-4.0), with checksums |
-| `11_Processed_Outputs/` | Processed results per run |
+| `11_Processed_Outputs/` | Processed results per run; `THEORIE-ZUTATEN_Q1/` holds the exact inputs of the analytic formula (section 8) |
 | `abbildungen/` | Figures of this README |
 
 Start reading at `02_FORSCHUNGSDOKUMENTATION/_04_BERICHTE/ETAPPE_3_BERICHT.md` (stage 3 report), `ETAPPE_6_BERICHT.md` (stage 6 report with the corrected short claim in section 4), `ETAPPE_7_BERICHT.md` (stage 7 report: corrections, open review points, next steps) and `02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md` (findings).

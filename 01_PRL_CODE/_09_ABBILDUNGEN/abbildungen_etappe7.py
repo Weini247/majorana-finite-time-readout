@@ -26,6 +26,7 @@ from _05_INFRASTRUKTUR.runtime.provenienz import PROJEKT_ROOT
 AUS = PROJEKT_ROOT / "11_Processed_Outputs"
 ABB = PROJEKT_ROOT / "abbildungen"
 K1, K2 = "EXP-K1_20261120T115344Z", "EXP-K2_20261122T193252Z"
+N1, D1 = "EXP-N1_20261123T151334Z", "EXP-D1_20261123T151409Z"
 SCORE_ORDNER = AUS / "ABB-E7_SCORE_VERTEILUNG"
 EINHEITEN_PRO_US = 1000.0 * 2 * math.pi * 0.2
 
@@ -266,6 +267,122 @@ def abbildung_score() -> None:
     _speichern(fig, "score_verteilung.png")
 
 
+# ---------------------------------------------------------------- 5. Exakte T*(tau)-Karten (EXP-N1)
+TAU_KARTE = (5.0, 10.0, 15.0, 30.0, 100.0)
+TAU_FARBE = dict(zip(TAU_KARTE, ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4")))
+TAU_MARKER = dict(zip(TAU_KARTE, ("o", "s", "^", "D", "v")))
+
+
+def abbildung_karten() -> None:
+    ordner = AUS / N1
+    if not (ordner / "t_stern.csv").exists():
+        print(f"übersprungen: {ordner / 't_stern.csv'} fehlt")
+        return
+    kurven = defaultdict(list)
+    with (ordner / "karten.csv").open(encoding="utf-8") as h:
+        for z in csv.DictReader(h):
+            if z["raster"] == "grob":
+                kurven[(z["omega"], float(z["tau_us"]))].append((float(z["T_tau"]), float(z["p"])))
+    with (ordner / "t_stern.csv").open(encoding="utf-8") as h:
+        stern = list(csv.DictReader(h))
+    ent = json.loads((ordner / "entscheidung.json").read_text(encoding="utf-8"))["karten"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.9))
+    for tau in TAU_KARTE:
+        pts = sorted(p for p in kurven[("11.99", tau)] if p[0] <= 1.0)
+        a1.plot([x for x, _ in pts], [100 * p for _, p in pts], color=TAU_FARBE[tau], lw=1.6, label=f"τ = {tau:g} µs")
+        s = next(st for st in stern if st["omega"] == "11.99" and float(st["tau_us"]) == tau)
+        a1.plot(float(s["T_stern_tau"]), 100 * float(s["p_min"]), marker=TAU_MARKER[tau], color=TAU_FARBE[tau], ms=7,
+                mec="white", mew=1.0, ls="none", zorder=4)
+    a1.axvline(1 / 3, color=TINTE2, ls=":", lw=1.2)
+    a1.annotate("old rule τ/3", (1 / 3, 0.97), xycoords=("data", "axes fraction"), xytext=(4, 0),
+                textcoords="offset points", color=TINTE2, fontsize=8, va="top")
+    a1.set_xlabel("measurement time T / τ")
+    a1.set_ylabel("boxcar error rate, exact [%]")
+    a1.set_title("ω = 11.99 λ₀ (markers: optimum T*)", loc="left", color=TINTE)
+    a1.legend(fontsize=7.5, loc="upper right")
+    farbe_om = {"11.99": FARBE["bayes"], "12.01": FARBE["mf_gamma"]}
+    for om, marker in (("11.99", "o"), ("12.01", "s")):
+        ss = sorted((s for s in stern if s["omega"] == om), key=lambda s: float(s["tau_us"]))
+        x = np.array([float(s["tau_us"]) for s in ss])
+        y = np.array([float(s["T_stern_tau"]) for s in ss])
+        lo = np.array([float(s["flach_lo_tau"]) if s["flach_lo_tau"] not in ("", "None") else np.nan for s in ss])
+        hi = np.array([float(s["flach_hi_tau"]) if s["flach_hi_tau"] not in ("", "None") else np.nan for s in ss])
+        versatz = 1.0 if om == "11.99" else 1.06
+        a2.errorbar(x * versatz, y, yerr=[np.nan_to_num(y - lo), np.nan_to_num(hi - y)], color=farbe_om[om],
+                    marker=marker, ms=6, capsize=2.5, lw=1.4, mfc=farbe_om[om] if om == "11.99" else "white",
+                    label=f"ω = {om} λ₀" + ("  (decisive)" if om == "11.99" else ""))
+    a2.axhline(1 / 3, color=TINTE2, ls=":", lw=1.2, label="old rule T* = τ/3")
+    a2.axhspan(1 / 4.5, 1 / 2, color=GITTER, alpha=0.45, lw=0, label="factor 1.5 around τ/3")
+    a2.set_xscale("log")
+    a2.set_xticks(TAU_KARTE)
+    a2.set_xticklabels([f"{t:g}" for t in TAU_KARTE])
+    a2.minorticks_off()
+    a2.set_xlabel("parity lifetime τ (µs)")
+    a2.set_ylabel("optimal measurement time T* / τ")
+    f = ent["11.99"]["variationsfaktor"]
+    a2.set_title(f"T*/τ varies by a factor {f:.1f} at ω = 11.99 (bars: within 0.5 pp of the minimum)",
+                 loc="left", color=TINTE, fontsize=8.5)
+    a2.legend(fontsize=7.5, loc="upper right")
+    fig.suptitle("Exact optimal boxcar measurement time under parity switching (EXP-N1, no Monte Carlo)",
+                 x=0.01, ha="left", color=TINTE)
+    fig.tight_layout()
+    _speichern(fig, "optimale_messzeit_karten.png")
+
+
+# ---------------------------------------------------------------- 6. Endparität (EXP-D1): Bayes_End, L*_End, naiv
+D1_FARBE = {"bayes_end": FARBE["bayes"], "l_stern": FARBE["mf_gamma"], "naiv": "#9a9994"}
+D1_MARKER = {"bayes_end": "o", "l_stern": "s", "naiv": "D"}
+D1_NAME = {"bayes_end": "Bayes filter of the final parity (Bayes_End)",
+           "l_stern": "best linear late-window decoder (L*_End)",
+           "naiv": "naive: initial-parity Bayes decision reported as final"}
+D1_N_TEST = 4000
+
+
+def abbildung_endparitaet() -> None:
+    ordner = AUS / D1
+    v = json.loads((ordner / "vergleiche.json").read_text(encoding="utf-8"))
+    taus = ("inf", "15.0", "5.0")
+    fig, achsen = plt.subplots(2, 3, figsize=(10.5, 6.2), sharey=True)
+    for r, omega in enumerate(("11.99", "12.01")):
+        for c, tau in enumerate(taus):
+            ax = achsen[r, c]
+            punkt = v[f"{omega}|{tau}"]
+            Ts = sorted(punkt, key=float)
+            x = np.array([float(T) / EINHEITEN_PRO_US for T in Ts])
+            reihen = {"bayes_end": np.array([punkt[T]["p_bayes_end"] for T in Ts]),
+                      "l_stern": np.array([punkt[T]["p_l_stern"] for T in Ts])}
+            reihen["naiv"] = reihen["bayes_end"] + np.array([punkt[T]["naiv_minus_bayes_end"][0] for T in Ts])
+            for d in ("naiv", "l_stern", "bayes_end"):
+                p = reihen[d]
+                fehler = 1.959964 * np.sqrt(p * (1 - p) / D1_N_TEST)     # ≈ 95 %, binomial je Decoder
+                ax.errorbar(x, 100 * p, yerr=100 * fehler, color=D1_FARBE[d], marker=D1_MARKER[d], ms=5.5, capsize=2,
+                            lw=1.3 if d == "naiv" else 1.8, ls="--" if d == "naiv" else "-", label=D1_NAME[d],
+                            zorder=3 if d == "bayes_end" else 2)
+            for xi, T in zip(x, Ts):                               # Boxcar als L* kennzeichnen (sonst MF_Γ)
+                if punkt[T]["l_stern"] == "bc_end":
+                    ax.annotate("BC", (xi, 100 * punkt[T]["p_l_stern"]), xytext=(6, 4), textcoords="offset points",
+                                fontsize=7, color=TINTE2)
+            titel_tau = "τ = ∞ (no switching)" if tau == "inf" else f"τ = {float(tau):g} µs"
+            ax.set_title(f"ω = {omega} λ₀,  {titel_tau}", loc="left", color=TINTE, fontsize=8.5)
+            ax.set_xticks(x, [f"{xi:.2f}" for xi in x])
+            if r == 1:
+                ax.set_xlabel("measurement time T (µs)")
+            if c == 0:
+                ax.set_ylabel("final-parity error rate [%]")
+    oben = max(ax.get_ylim()[1] for ax in achsen.flat)
+    achsen[0, 0].set_ylim(0, 5 * math.ceil(oben / 5))
+    griffe, namen = achsen[0, 0].get_legend_handles_labels()
+    reihenfolge = [namen.index(D1_NAME[d]) for d in ("bayes_end", "l_stern", "naiv")]
+    fig.legend([griffe[i] for i in reihenfolge], [namen[i] for i in reihenfolge], loc="lower center", ncol=3,
+               fontsize=7.5, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle("Decoding the final parity (EXP-D1): Bayes_End vs. best linear decoder vs. naive; "
+                 "L*_End is MF_Γ unless marked BC.\nBars ≈ 95 % binomial per decoder (4000 test records); "
+                 "the decision uses the paired difference (F-7.17: below 2 pp everywhere, null result).",
+                 x=0.01, ha="left", color=TINTE, fontsize=8.5)
+    fig.tight_layout()
+    _speichern(fig, "endparitaet_d1.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--score-rechnen", action="store_true")
@@ -276,6 +393,8 @@ def main() -> int:
     abbildung_decodervergleich()
     abbildung_messzeit()
     abbildung_score()
+    abbildung_karten()
+    abbildung_endparitaet()
     return 0
 
 

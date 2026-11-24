@@ -21,8 +21,8 @@ $Python = "_UMGEBUNG\venv\Scripts\python.exe"
 Aus `01_PRL_CODE`:
 
 ```powershell
-& $Python -B -m _05_INFRASTRUKTUR.run_checks --scope active                    # 41 aktive Tests, wenige Sekunden
-& $Python -B -m _05_INFRASTRUKTUR.run_checks --scope all                       # 79 Tests (41 aktiv, 38 VAL0–VAL13), ≈ 15 min
+& $Python -B -m _05_INFRASTRUKTUR.run_checks --scope active                    # 46 aktive Tests, ≈ 15 s
+& $Python -B -m _05_INFRASTRUKTUR.run_checks --scope all                       # 88 Tests (46 aktiv, 42 VAL0–VAL14), ≈ 23 min
 & $Python -B -m _05_INFRASTRUKTUR.referenzdaten.zenodo_benjadi_egger --laden   # Referenzdaten + Prüfsummen
 & $Python -B -m _08_ERGEBNISSE._01_REPRODUKTION.reproduktion_fig3              # EXP-R1
 ```

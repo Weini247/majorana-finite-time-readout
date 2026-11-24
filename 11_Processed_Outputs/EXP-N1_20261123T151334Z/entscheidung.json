@@ -1,0 +1,68 @@
+{
+  "vorpruefungen_ok": true,
+  "freigabe": {
+    "punkte": 40,
+    "innerhalb": 40,
+    "anteil": 1.0,
+    "schwelle": 0.9,
+    "innerhalb_95_ungekorrigiert": 40,
+    "z_mittel": 0.21258627775513306,
+    "z_std": 0.7293339684670161,
+    "arbeitspunkte_gleich": true,
+    "vorab_ok": true,
+    "freigegeben": true
+  },
+  "karten_konvergenz": {
+    "punkte": [
+      {
+        "tau_us": 5.0,
+        "T_stern": 2472.32639838182,
+        "basis": 0.24301206328470126,
+        "dk_halb": 3.0753177782116836e-14,
+        "k_weit": 1.1102230246251565e-16
+      },
+      {
+        "tau_us": 100.0,
+        "T_stern": 9549.080776439001,
+        "basis": 0.04716353519387689,
+        "dk_halb": 8.520961713998076e-14,
+        "k_weit": 5.551115123125783e-17
+      }
+    ],
+    "schwelle": 0.0001,
+    "ok": true
+  },
+  "karten": {
+    "11.99": {
+      "T_stern_tau": {
+        "5.0": 0.39348296723904913,
+        "10.0": 0.29405456697707044,
+        "15.0": 0.24124822753287675,
+        "30.0": 0.16461709409406353,
+        "100.0": 0.07598917037770304
+      },
+      "variationsfaktor": 5.178145323646092,
+      "c_geometrisch": 0.20352085871040862,
+      "exponent_alpha": 0.4459075928217187,
+      "regel_widerlegt": true,
+      "tau_drittel_bestaetigt": false,
+      "rand_oder_fein_am_rand": []
+    },
+    "12.01": {
+      "T_stern_tau": {
+        "5.0": 0.44477984714863616,
+        "10.0": 0.3524897324399851,
+        "15.0": 0.2983195778919244,
+        "30.0": 0.2131827252585666,
+        "100.0": 0.10446492445135203
+      },
+      "variationsfaktor": 4.257695580450685,
+      "c_geometrisch": 0.253244001105772,
+      "exponent_alpha": 0.5106129688267178,
+      "regel_widerlegt": true,
+      "tau_drittel_bestaetigt": false,
+      "rand_oder_fein_am_rand": []
+    },
+    "entscheidend": "11.99"
+  }
+}

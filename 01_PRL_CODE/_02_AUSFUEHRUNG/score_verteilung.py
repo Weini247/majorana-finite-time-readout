@@ -124,15 +124,22 @@ def baue_modell(kanal_plus: Messkanal, kanal_minus: Messkanal, gamma_qp: float) 
 
 
 def charakteristische_funktion(m: ZweiParitaeten, k: np.ndarray, T_werte) -> dict:
-    """phi_z(k, T) für alle k und aufsteigende T: dict z -> (len(T_werte), len(k)) complex."""
+    """phi_z(k, T) für alle k und aufsteigende T: dict z -> (len(T_werte), len(k)) complex.
+
+    Je k wird der Propagator für jede vorkommende Schrittweite nur einmal berechnet (Schlüssel auf 1e-9 gerundet;
+    ein äquidistantes T-Gitter kostet so eine Matrixexponentielle je k)."""
     T_werte = list(T_werte)
     aus = {z: np.zeros((len(T_werte), k.size), complex) for z in (1, -1)}
     for j, kk in enumerate(k):
         G = m.L + 1j * kk * m.C - 0.5 * kk * kk * np.eye(m.L.shape[0])
         v = {z: m.rho0[z].astype(complex) for z in (1, -1)}
         t_alt = 0.0
+        propagatoren: dict[float, np.ndarray] = {}
         for i, T in enumerate(T_werte):
-            P = sla.expm(G * (T - t_alt))
+            schritt = round(float(T - t_alt), 9)
+            P = propagatoren.get(schritt)
+            if P is None:
+                P = propagatoren[schritt] = sla.expm(G * (T - t_alt))
             for z in (1, -1):
                 v[z] = P @ v[z]
                 aus[z][i, j] = m.spur @ v[z]
@@ -141,9 +148,13 @@ def charakteristische_funktion(m: ZweiParitaeten, k: np.ndarray, T_werte) -> dic
 
 
 def verteilungsfunktion(phi: np.ndarray, k: np.ndarray, dk: float, s: np.ndarray) -> np.ndarray:
-    """Gil-Pelaez mit Mittelpunktsregel; k sind die Intervallmitten (k > 0)."""
-    integrand = np.imag(np.exp(-1j * np.outer(s, k)) * phi[None, :]) / k[None, :]
-    return 0.5 - integrand.sum(axis=1) * dk / np.pi
+    """Gil-Pelaez mit Mittelpunktsregel; k sind die Intervallmitten (k > 0). In Blöcken über s (Speicher)."""
+    aus = np.empty(s.size)
+    for a in range(0, s.size, 512):
+        sb = s[a:a + 512]
+        integrand = np.imag(np.exp(-1j * np.outer(sb, k)) * phi[None, :]) / k[None, :]
+        aus[a:a + 512] = 0.5 - integrand.sum(axis=1) * dk / np.pi
+    return aus
 
 
 @dataclass(frozen=True)
@@ -185,4 +196,42 @@ def boxcar_fehlerrate(m: ZweiParitaeten, T_werte, *, n_k: int = 400, k_sigma: fl
         R = 0.5 * (F[1] + 1.0 - F[-1]) if plus_oben else 0.5 * (1.0 - F[1] + F[-1])
         i = int(np.argmin(R))
         erg.append(BoxcarErgebnis(T=float(T), p_err=float(R[i]), schwelle=float(s[i]), mittel=mittel, std=std))
+    return erg
+
+
+def _momente(phi_h: complex, phi_2h: complex, h: float) -> tuple[float, float]:
+    """Mittel und Standardabweichung aus log phi bei k = h und 2h (wie in boxcar_fehlerrate)."""
+    l1, l2 = np.log(phi_h), np.log(phi_2h)
+    mu = np.imag(4 * l1 - l2) / (2 * h)
+    var = np.real(2 * l1 - l2) / (h * h)
+    return float(mu), float(np.sqrt(max(var, 0.0)))
+
+
+def boxcar_fehlerrate_gitter(m: ZweiParitaeten, T_werte, *, n_k_basis: int = 400, k_sigma: float = 9.0,
+                             n_s: int = 4001) -> list[BoxcarErgebnis]:
+    """Wie boxcar_fehlerrate, aber ein gemeinsames k-Gitter für alle T (EXP-N1-Karten).
+
+    Gitter: Schrittweite dk = k_sigma / (n_k_basis sqrt(T_max)), Bereich bis k_sigma / sqrt(T_min). In normierten
+    Einheiten kappa = k sqrt(T) ist das für jedes T mindestens so fein und so weit wie boxcar_fehlerrate mit
+    n_k = n_k_basis. Momente aus k = h, 2h mit h = 1e-3 / sqrt(T_max)."""
+    T_werte = sorted(float(T) for T in T_werte)
+    T_min, T_max = T_werte[0], T_werte[-1]
+    dk = k_sigma / (n_k_basis * np.sqrt(T_max))
+    n_k = int(np.ceil(k_sigma / np.sqrt(T_min) / dk))
+    k = (np.arange(n_k) + 0.5) * dk
+    h = 1e-3 / np.sqrt(T_max)
+    phi = charakteristische_funktion(m, np.concatenate([[h, 2 * h], k]), T_werte)
+    erg = []
+    for i, T in enumerate(T_werte):
+        mittel, std = {}, {}
+        for z in (1, -1):
+            mittel[z], std[z] = _momente(phi[z][i, 0], phi[z][i, 1], h)
+        plus_oben = mittel[1] >= mittel[-1]
+        lo = min(mittel[1] - 2 * std[1], mittel[-1] - 2 * std[-1])
+        hi = max(mittel[1] + 2 * std[1], mittel[-1] + 2 * std[-1])
+        s = np.linspace(lo, hi, n_s)
+        F = {z: verteilungsfunktion(phi[z][i, 2:], k, dk, s) for z in (1, -1)}
+        R = 0.5 * (F[1] + 1.0 - F[-1]) if plus_oben else 0.5 * (1.0 - F[1] + F[-1])
+        j = int(np.argmin(R))
+        erg.append(BoxcarErgebnis(T=T, p_err=float(R[j]), schwelle=float(s[j]), mittel=mittel, std=std))
     return erg

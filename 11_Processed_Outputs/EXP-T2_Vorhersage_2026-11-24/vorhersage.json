@@ -1,0 +1,62 @@
+{
+  "methode": "Gl. (5) der Blindvorhersage, Projektumsetzung t1_nachrechnung.py",
+  "omega": 11.99,
+  "nbar": 0.3,
+  "vorhersagen": [
+    {
+      "tau_us": 1.0,
+      "T_stern": 805.4677143202607,
+      "T_stern_us": 0.6409708411750005,
+      "T_stern_tau": 0.6409708411750005,
+      "P_min_prozent": 37.0669344733044,
+      "fenster_lo_us": 0.4352711251776344,
+      "fenster_hi_us": 0.9395985756584505,
+      "P_min_ohne_anker_prozent": 37.09066553898347,
+      "anker_extrapoliert": false
+    },
+    {
+      "tau_us": 2.0,
+      "T_stern": 1334.5040132702084,
+      "T_stern_us": 1.0619645514396296,
+      "T_stern_tau": 0.5309822757198148,
+      "P_min_prozent": 32.006896283569084,
+      "fenster_lo_us": 0.7511363563613637,
+      "fenster_hi_us": 1.48413072170246,
+      "P_min_ohne_anker_prozent": 32.01929361006381,
+      "anker_extrapoliert": false
+    },
+    {
+      "tau_us": 3.0,
+      "T_stern": 1771.2128252417344,
+      "T_stern_us": 1.409486382024917,
+      "T_stern_tau": 0.4698287940083057,
+      "P_min_prozent": 28.694158684810223,
+      "fenster_lo_us": 1.0188608212597208,
+      "fenster_hi_us": 1.9238589070860002,
+      "P_min_ohne_anker_prozent": 28.698757136420976,
+      "anker_extrapoliert": false
+    },
+    {
+      "tau_us": 50.0,
+      "T_stern": 7562.763019629585,
+      "T_stern_us": 6.018255590033186,
+      "T_stern_tau": 0.12036511180066371,
+      "P_min_prozent": 7.536024928553145,
+      "fenster_lo_us": 4.536908349524389,
+      "fenster_hi_us": 7.9924091552556105,
+      "P_min_ohne_anker_prozent": 7.524432942003312,
+      "anker_extrapoliert": false
+    },
+    {
+      "tau_us": 300.0,
+      "T_stern": 12926.265014732084,
+      "T_stern_us": 10.286394864052212,
+      "T_stern_tau": 0.03428798288017404,
+      "P_min_prozent": 2.084470852283473,
+      "fenster_lo_us": 7.122664191595505,
+      "fenster_hi_us": 15.7934383200721,
+      "P_min_ohne_anker_prozent": 2.081079945308156,
+      "anker_extrapoliert": true
+    }
+  ]
+}

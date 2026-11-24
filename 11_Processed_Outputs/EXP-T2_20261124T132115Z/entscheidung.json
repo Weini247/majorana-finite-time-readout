@@ -1,0 +1,129 @@
+{
+  "punkte": {
+    "1.0": {
+      "P_vorhersage": 37.0669344733044,
+      "P_exakt": 37.06377651635117,
+      "dP_pp": 0.003157956953231178,
+      "T_vorhersage_us": 0.6409708411750005,
+      "T_exakt_us": 0.6433883825168597,
+      "dT_rel": -0.0037575147571083933,
+      "fenster_vorhersage_us": [
+        0.4352711251776344,
+        0.9395985756584505
+      ],
+      "fenster_exakt_us": [
+        0.4380020326304356,
+        0.9421433403745413
+      ],
+      "rand": false,
+      "bestanden": true,
+      "praezise": false
+    },
+    "2.0": {
+      "P_vorhersage": 32.006896283569084,
+      "P_exakt": 32.00741072103326,
+      "dP_pp": -0.0005144374641758986,
+      "T_vorhersage_us": 1.0619645514396296,
+      "T_exakt_us": 1.0636033621618581,
+      "dT_rel": -0.0015408100242344513,
+      "fenster_vorhersage_us": [
+        0.7511363563613637,
+        1.48413072170246
+      ],
+      "fenster_exakt_us": [
+        0.7529954387625393,
+        1.485578802327307
+      ],
+      "rand": false,
+      "bestanden": true,
+      "praezise": true
+    },
+    "3.0": {
+      "P_vorhersage": 28.694158684810223,
+      "P_exakt": 28.694715279361567,
+      "dP_pp": -0.0005565945513446025,
+      "T_vorhersage_us": 1.409486382024917,
+      "T_exakt_us": 1.410487185084681,
+      "dT_rel": -0.0007095442414131181,
+      "fenster_vorhersage_us": [
+        1.0188608212597208,
+        1.9238589070860002
+      ],
+      "fenster_exakt_us": [
+        1.0198952313903626,
+        1.92472353968745
+      ],
+      "rand": false,
+      "bestanden": true,
+      "praezise": true
+    },
+    "50.0": {
+      "P_vorhersage": 7.536024928553145,
+      "P_exakt": 7.536123273524842,
+      "dP_pp": -9.834497169691758e-05,
+      "T_vorhersage_us": 6.018255590033186,
+      "T_exakt_us": 6.018925210919439,
+      "dT_rel": -0.00011125256798971694,
+      "fenster_vorhersage_us": [
+        4.536908349524389,
+        7.9924091552556105
+      ],
+      "fenster_exakt_us": [
+        4.653322879428282,
+        7.990903838095023
+      ],
+      "rand": false,
+      "bestanden": true,
+      "praezise": true
+    },
+    "300.0": {
+      "P_vorhersage": 2.084470852283473,
+      "P_exakt": 2.0858679097595867,
+      "dP_pp": -0.0013970574761135168,
+      "T_vorhersage_us": 10.286394864052212,
+      "T_exakt_us": 10.30442498018976,
+      "dT_rel": -0.001749745004909098,
+      "fenster_vorhersage_us": [
+        7.122664191595505,
+        15.7934383200721
+      ],
+      "fenster_exakt_us": [
+        9.559703491999528,
+        15.486719485225002
+      ],
+      "rand": false,
+      "bestanden": true,
+      "praezise": true
+    }
+  },
+  "urteil": "bestanden (pr\u00e4zise)",
+  "belastungstest_1us": "haelt",
+  "konvergenz_ok": true,
+  "toleranzen": {
+    "P_pp": 0.05,
+    "T_rel": 0.02,
+    "praezise_P_pp": 0.005,
+    "praezise_T_rel": 0.002,
+    "stress_grob_pp": 0.2
+  },
+  "karten_konvergenz": {
+    "punkte": [
+      {
+        "tau_us": 1.0,
+        "T_stern": 808.5056863679945,
+        "basis": 0.3706377525966944,
+        "dk_halb": 1.887379141862766e-15,
+        "k_weit": 0.0
+      },
+      {
+        "tau_us": 300.0,
+        "T_stern": 12948.92232689252,
+        "basis": 0.02085651879856687,
+        "dk_halb": 9.46465128492946e-14,
+        "k_weit": 1.1102230246251565e-16
+      }
+    ],
+    "schwelle": 0.0001,
+    "ok": true
+  }
+}

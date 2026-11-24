@@ -20,6 +20,8 @@ Folder, file and identifier names in this repository are German; the documentati
 | `_03_BAYES_ROBUSTHEIT` | Bayesian robustness |
 | `_04_PARITAETSWECHSEL` | parity switching |
 | `_05_KORREKTUR` | corrections (stage 7) |
+| `_07_EXAKTE_FEHLERRATEN` | exact error rates and theory test (stage 7) |
+| `_08_ENDPARITAET` | final parity (stage 7) |
 | `konfiguration`, `referenzdaten`, `runtime` | configuration, reference data, runtime |
 | `02_FORSCHUNGSDOKUMENTATION` | research documentation |
 | `_01_ENTSCHEIDUNGEN` | decisions (ADRs) |
@@ -30,6 +32,8 @@ Folder, file and identifier names in this repository are German; the documentati
 | `03_Quellen` | sources |
 | `11_Processed_Outputs` | processed outputs |
 | `ABB-E7_SCORE_VERTEILUNG` | figure data: stage-7 score distribution |
+| `THEORIE-ZUTATEN_Q1` | theory ingredients (exact inputs of the analytic error-rate description, EXP-T1) |
+| `Vorhersage`, `Nachrechnung` | prediction, re-computation |
 
 ## Validation folders (VAL)
 

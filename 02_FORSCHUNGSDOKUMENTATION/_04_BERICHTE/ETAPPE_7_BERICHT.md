@@ -1,6 +1,6 @@
 # Etappe 7 — Korrektur nach externem Gutachten und Startportfolio: Bericht und Gate G7
 
-**Stand:** 2026-11-23 · Testsuite 79/79 (41 aktiv, 38 wissenschaftlich, VAL0–VAL13) · Abbildungen: `_09_ABBILDUNGEN/abbildungen_etappe7.py`
+**Stand:** 2026-11-23, Nachtrag 2026-11-24 (§9) · Testsuite 88/88 (46 aktiv, 42 wissenschaftlich, VAL0–VAL14) · Abbildungen: `_09_ABBILDUNGEN/abbildungen_etappe7.py`
 
 ## 1. Ausgangslage
 Ein externes Refereegutachten (nicht veröffentlicht) zum öffentlichen Commit `da73cae` (19 Befunde F01–F19, Urteil „große Überarbeitung“) bestätigte zwei Aussagen: den Arbeitspunkt 11.99 und den Boxcar-Nachteil bei zu langer Messung. Es fand aber vier tragende Schwächen (F-7.1):
@@ -49,10 +49,11 @@ Etappe 7 hatte zwei Spuren: die Korrektur (K-1 bis K-6) und ein Startportfolio n
 ## 4. Startportfolio
 | Weg | Stand | Ergebnis |
 |---|---|---|
-| N1 (exakte Fehlerraten) | Methode und VAL12 fertig, als Gegenprobe in K1 und K-5 verwendet | Freigabe-Vergleich gegen E3/P1 und die deterministischen T*(τ)-Karten (Test der Regel „T* ≈ τ/3“) **offen** |
+| N1 (exakte Fehlerraten) | **abgeschlossen 2026-11-24** (Nachtrag §9) | Freigabe 40/40 gegen E3/P1; Karten T*(τ): Regel „T* ≈ τ/3“ **widerlegt**, T* wächst sublinear (F-7.15; Abbildung `abbildungen/optimale_messzeit_karten.png`) |
 | N2 | = K-1 | abgeschlossen |
 | A1/A2 (messabhängige Wechselrate) | Phase 1 intern abgeschlossen | noch nicht veröffentlicht |
-| D1 (Endparität) | intern registriert, nicht begonnen | Basissatz (K1-Records, gespeichert) liegt vor; keine neue Simulation nötig |
+| D1 (Endparität) | **abgeschlossen 2026-11-24** (Nachtrag §9) | Nullresultat: Bayes_End ist nirgends um 2 pp gesichert besser als der beste lineare Decoder (F-7.17; Abbildung `abbildungen/endparitaet_d1.png`) |
+| T1/T2 (externe Theorie, ADR-0007) | **abgeschlossen 2026-11-24** (Nachtrag §9) | Pfadbedingte Gauß-Mischung `VERIFIED` für τ = 1–300 µs bei 11.99, n̄ = 0.3, Boxcar (F-7.16, F-7.18 bis F-7.20) |
 | X1 (Kitaev-Daten) | intern registriert, Phase 0 (Datenzugang) nicht begonnen | — |
 
 ## 5. Gültiger Kurzclaim (Stand G7)
@@ -82,3 +83,22 @@ Etappe 7 hatte zwei Spuren: die Korrektur (K-1 bis K-6) und ein Startportfolio n
    - **Etappe 4 (ML-Decoder)** nicht wieder aufnehmen: Ein gelernter Decoder kann den Bayes-Filter höchstens erreichen; die Lücke linear–Bayes (≈ 1 pp) rechtfertigt den Aufwand nicht.
 3. **Kleine Restpunkte** F11 und F16 bei Gelegenheit; F03/F07/F08 sind dokumentiert.
 4. **Abbruchkriterium:** Nach höchstens zwei weiteren Wegen folgt ein Abschlussbericht. Weitere Optimierung desselben Modells ohne neue Frage ist ausgeschlossen.
+
+## 9. Nachtrag 2026-11-24: Ergebnisse nach Vorlage des Berichts
+Seit der Vorlage am 2026-11-23 sind die beiden in §8.2 zuerst vorgeschlagenen Wege (N1-Karten, D1) und die Prüfung einer extern vorgeschlagenen Theorie abgeschlossen.
+
+| Weg | Ergebnis | Status | Befund |
+|---|---|---|---|
+| N1-Karten | Exakte Boxcar-Fehlerraten ohne Monte Carlo bei τ = 5–100 µs: T*/τ fällt von 0.39 auf 0.076, die Etappe-6-Regel „T* ≈ τ/3“ ist widerlegt. T* wächst sublinear (lokaler Exponent ≈ 0.45). Freigabe: 40/40 Monte-Carlo-Punkte innerhalb ihrer Intervalle | `VERIFIED` | F-7.15 |
+| D1 Endparität | Der Bayes-Filter der Endparität ist 0–2 pp besser als der beste lineare Spätfenster-Decoder, nirgends um 2 pp gesichert: Nullresultat. Der Endfehler sättigt bei Wechseln (τ = 5 µs: 22–26 %). Die Anfangsparität als Endparität auszugeben kostet bei 8 µs 13–24 pp | `VERIFIED` | F-7.17 |
+| Theorie T1/T2 | Eine extern vorgeschlagene pfadbedingte Gauß-Mischung mit exaktem Anker (ADR-0007) trifft die exakten N1-Karten blind auf ≤ 0.0006 pp. Im Projekt unabhängig nachgerechnet, dann außerhalb der Stichprobe registriert geprüft (τ = 1, 2, 3, 50, 300 µs): \|ΔP\| ≤ 0.003 pp | `VERIFIED` für τ = 1–300 µs, 11.99, n̄ = 0.3, Boxcar; sonst `OPEN` | F-7.16, F-7.18–F-7.20 |
+
+**Zusätzlich zulässige Kurzaussagen (Stand 2026-11-24):**
+- „Die optimale Boxcar-Messzeit unter symmetrischen Paritätswechseln wächst sublinear mit der Lebensdauer; T* ≈ τ/3 gilt nicht (exakt, 11.99, τ = 5–100 µs).“
+- „Für die Endparität ist ein Matched Filter mit exponentiell vergessendem Gewicht im Modell bis auf ≤ 2 pp so gut wie der volle Bayes-Filter.“
+- „Die Boxcar-Fehlerrate unter Wechseln wird bei 11.99, n̄ = 0.3 von einer pfadbedingten Gauß-Mischung aus exakten Zutaten auf etwa 1e-3 pp beschrieben (τ = 1–300 µs; extern vorgeschlagen, im Projekt geprüft).“
+
+**Stand des Vorschlags aus §8:**
+- §8.2: N1-Karten und D1 sind erledigt. Offen ist X1 (nur mit Freigabe zum Datendownload).
+- §8.4: Damit sind die zwei weiteren Wege abgeschlossen, nach denen ein Abschluss vorgesehen war.
+- **Entscheidung G7 weiterhin offen.**

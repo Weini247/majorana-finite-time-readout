@@ -5,6 +5,7 @@ Prüft `_02_AUSFUEHRUNG/score_verteilung.py`:
     gaußsch mit Varianz T und Mittel m_± = int 2 sqrt(eta kappa) Im alpha_± dt (theta = pi/2); P = Phi(-|m_+ - m_-| / (2 sqrt T)).
   * Erstes Moment mit Wechsel gegen den unabhängigen Mittelwert-Record der gekoppelten Mastergleichung (qutip, VAL10-Pfad).
   * Gegenprobe des externen Gutachtens (§3.4): Majorana-Modell bei 11.99, tau = inf, T = 2500: 0.1285101.
+  * Gemeinsames k-Gitter (boxcar_fehlerrate_gitter, N1-Karten) gegen die Einzelrechnung je T, mit Wechseln.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from scipy.stats import norm
 
 from _02_AUSFUEHRUNG.homodyn_trajektorien import Messkanal, messkanal_rwa
 from _02_AUSFUEHRUNG.paritaetswechsel import mittelwert_record_mit_wechsel
-from _02_AUSFUEHRUNG.score_verteilung import baue_modell, boxcar_fehlerrate
+from _02_AUSFUEHRUNG.score_verteilung import baue_modell, boxcar_fehlerrate, boxcar_fehlerrate_gitter
 
 CHI, KAPPA, E, ETA, CUTOFF = 0.1, 0.2, 0.14, 0.5, 15
 GAUSS_ABS = 1.0e-6                 # Gil-Pelaez-Diskretisierung im Gauß-Grenzfall
@@ -56,6 +57,15 @@ class Val12ScoreVerteilung(unittest.TestCase):
             integral = float(np.trapezoid(mu, zeiten))
             r = boxcar_fehlerrate(m, (T,), n_k=60)[0]
             self.assertLess(abs(r.mittel[start] - integral) / abs(integral), MOMENT_REL, (start, r.mittel[start], integral))
+
+    def test_gemeinsames_k_gitter_gleicht_einzelrechnung(self) -> None:
+        m = baue_modell(_kanal(1), _kanal(-1), 1 / 20)
+        T_werte = (8.0, 16.0, 24.0, 40.0)
+        gitter = boxcar_fehlerrate_gitter(m, T_werte, n_k_basis=120)
+        einzeln = boxcar_fehlerrate(m, T_werte, n_k=120)
+        for g, e in zip(gitter, einzeln):
+            self.assertLess(abs(g.p_err - e.p_err), GAUSS_ABS, (g.T, g.p_err, e.p_err))
+            self.assertLess(abs(g.mittel[1] - e.mittel[1]), 1e-6 * max(1.0, abs(e.mittel[1])), g.T)
 
     def test_gegenprobe_gutachten_majorana_arbeitspunkt(self) -> None:
         from _03_WISSENSCHAFTLICHE_PRUEFUNGEN.referenzfaelle import buendel

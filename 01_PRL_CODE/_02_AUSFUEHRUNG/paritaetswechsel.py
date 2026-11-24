@@ -238,3 +238,84 @@ def log_likelihood_quotient_mit_wechsel(kanal_plus: Messkanal, kanal_minus: Mess
     p_wechsel = -0.5 * math.expm1(-2.0 * gamma_qp * dt_bin)    # exakte Zweizustands-Übergangswahrscheinlichkeit (F15)
     aufgaben = [(S, x_vec, d, rho0, p_wechsel, dY_bins[i:i + block], dt_bin, checkpunkte) for i in range(0, n, block)]
     return np.concatenate(_verteile(_llr_aufgabe_wechsel, aufgaben, prozesse), axis=0)
+
+
+def _endparitaet_block(S, x_vec, d, rho0, p_wechsel, L0, dY_bins, dt_bin, checkpunkte):
+    """Filter der aktuellen Parität (EXP-D1, Bayes_End) für einen Block von Records.
+
+    Zustand je Record: normierte Sektorzustände rho_z und Log-Odds L = ln(q_+ / q_-) der Sektorgewichte.
+    Je Bin, in der Reihenfolge der Simulation (messen, dann kippen):
+      1. Gauß-Emissionsfaktor je Sektor aus <x>_z vor dem Messschritt: L += ln g_+ - ln g_-,
+         ln g_z = <x>_z dY - <x>_z^2 dt / 2 (gleicher Ausdruck wie im Anfangsparitäts-Filter);
+      2. Messschritt je Sektor (Rouchon-Ralph, eichinvariant), danach je Sektor normiert;
+      3. Mischung mit p_wechsel: neue Sektorgewichte und gewichtete Mittel der Sektorzustände.
+    x_vec ist ein dict z -> Messvektor (im Majorana-Modell für beide Sektoren gleich; der klassische Orakeltest
+    nutzt verschiedene). Für klassische Kanäle ist das die exakte Vorwärtsrekursion des Zwei-Zustands-HMM mit
+    Gauß-Emissionen; im Zeitkontinuum gleich der Summe der beiden Anfangsparitäts-Filter mit Prior aus L0, bei
+    endlicher Binbreite bis auf Terme höherer Ordnung je Bin (wie der Anfangsparitäts-Filter selbst).
+    """
+    n, nbins = dY_bins.shape
+    spur_idx = np.arange(d) * (d + 1)
+    rho = {z: np.repeat(np.asarray(rho0[z], complex)[:, None], n, axis=1) for z in (1, -1)}
+    L = np.full(n, float(L0))
+    aus = np.zeros((n, len(checkpunkte)))
+    ziel: dict[int, list[int]] = {}
+    for i, k in enumerate(checkpunkte):
+        ziel.setdefault(k, []).append(i)
+    if p_wechsel > 0:
+        log_bleibt, log_kippt = math.log1p(-p_wechsel), math.log(p_wechsel)
+    for k in range(nbins):
+        dY = dY_bins[:, k]
+        e = {z: np.real(x_vec[z] @ rho[z]) for z in (1, -1)}
+        L = L + (e[1] - e[-1]) * dY - 0.5 * (e[1] ** 2 - e[-1] ** 2) * dt_bin
+        for z in (1, -1):
+            r = _rr_schritt(S[z], rho[z], dY)
+            spur = np.real(r[spur_idx].sum(axis=0))
+            if np.any(~np.isfinite(spur)) or np.any(spur <= 0):
+                raise TrajektorienFehler(f"Endparitäts-Filter Sektor {z}, Bin {k}: Spur <= 0")
+            rho[z] = r / spur[None, :]
+        if p_wechsel > 0:
+            lq_p, lq_m = -np.logaddexp(0.0, -L), -np.logaddexp(0.0, L)          # ln q_+, ln q_-
+            a_pp, a_mp = log_bleibt + lq_p, log_kippt + lq_m                     # Beiträge zum neuen +-Sektor
+            a_mm, a_pm = log_bleibt + lq_m, log_kippt + lq_p                     # Beiträge zum neuen --Sektor
+            neu_p, neu_m = np.logaddexp(a_pp, a_mp), np.logaddexp(a_mm, a_pm)
+            w_p, w_m = np.exp(a_pp - neu_p), np.exp(a_mm - neu_m)               # Anteil des eigenen alten Sektors
+            rp, rm = rho[1], rho[-1]
+            rho[1] = w_p[None, :] * rp + (1.0 - w_p)[None, :] * rm
+            rho[-1] = w_m[None, :] * rm + (1.0 - w_m)[None, :] * rp
+            L = neu_p - neu_m
+        if k + 1 in ziel:
+            aus[:, ziel[k + 1]] = L[:, None]
+    return aus
+
+
+def _endparitaet_aufgabe(args):
+    return _endparitaet_block(*args)
+
+
+def endparitaet_log_odds(kanal_plus: Messkanal, kanal_minus: Messkanal, gamma_qp: float, dY_bins: np.ndarray,
+                         dt_bin: float, *, checkpunkte: list[int] | None = None, prior_plus: float = 0.5,
+                         block: int = 200, prozesse: int = 1) -> np.ndarray:
+    """ln[P(z(t_k) = +1 | Record bis t_k) / P(z(t_k) = -1 | Record bis t_k)]: Parität am Checkpunkt (EXP-D1).
+
+    Anfangsprior P(z(0) = +1) = prior_plus. Für gamma_qp = 0 und prior_plus = 1/2 identisch mit
+    log_likelihood_quotient_mit_wechsel (dieselben Operationen). Checkpunkte wie dort.
+    """
+    _pruefe_kanaele(kanal_plus, kanal_minus)
+    if gamma_qp < 0:
+        raise ValueError("gamma_qp muss >= 0 sein")
+    if not 0.0 < prior_plus < 1.0:
+        raise ValueError("prior_plus muss in (0, 1) liegen")
+    n, nbins = dY_bins.shape
+    checkpunkte = [nbins] if checkpunkte is None else list(checkpunkte)
+    if not all(0 < k <= nbins for k in checkpunkte):
+        raise ValueError("Checkpunkte außerhalb des Records")
+    S_p, x_vec, d = _sparse_superoperatoren(kanal_plus, dt_bin)
+    S_m, _, _ = _sparse_superoperatoren(kanal_minus, dt_bin)
+    S = {1: S_p, -1: S_m}
+    rho0 = {1: kanal_plus.rho0.full().ravel(), -1: kanal_minus.rho0.full().ravel()}
+    p_wechsel = -0.5 * math.expm1(-2.0 * gamma_qp * dt_bin)
+    L0 = math.log(prior_plus) - math.log1p(-prior_plus)
+    aufgaben = [(S, {1: x_vec, -1: x_vec}, d, rho0, p_wechsel, L0, dY_bins[i:i + block], dt_bin, checkpunkte)
+                for i in range(0, n, block)]
+    return np.concatenate(_verteile(_endparitaet_aufgabe, aufgaben, prozesse), axis=0)
