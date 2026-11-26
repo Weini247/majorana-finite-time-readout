@@ -383,6 +383,72 @@ def abbildung_endparitaet() -> None:
     _speichern(fig, "endparitaet_d1.png")
 
 
+# ---------------------------------------------------------------- 7. Anforderungskarte (EXP-S1)
+S1 = "EXP-S1_20261124T212049Z"
+
+
+def abbildung_anforderungskarte() -> None:
+    ordner = AUS / S1
+    with (ordner / "skalengesetz.csv").open(encoding="utf-8") as h:
+        kurve = [{k: float(v) for k, v in z.items()} for z in csv.DictReader(h)]
+    ent = json.loads((ordner / "entscheidung.json").read_text(encoding="utf-8"))
+    I_dev = ent["I_pro_us"]
+    x = np.array([k["x"] for k in kurve])
+    lp = np.log(np.array([k["p_min"] for k in kurve]))
+    F = lambda xx: np.exp(np.interp(np.log(xx), np.log(x), lp))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.6, 4.3))
+
+    # (a) Karte über tau und I
+    tau = np.geomspace(1.0, 1e5, 300)
+    I = np.geomspace(1e-2, 10.0, 300)
+    TT, II = np.meshgrid(tau, I)
+    XX = np.clip(TT * II, x[0], x[-1])
+    P = 100 * F(XX)
+    stufen = [0.1, 0.3, 1, 3, 10, 30]
+    cf = a1.contourf(TT, II, np.log10(P), levels=np.log10([0.001] + stufen + [50]), cmap="Blues_r", alpha=0.85)
+    cs = a1.contour(TT, II, P, levels=stufen, colors=TINTE2, linewidths=0.8)
+    a1.clabel(cs, fmt=lambda v: f"{v:g} %", fontsize=7, inline_spacing=2)
+    a1.plot([1, 300], [I_dev, I_dev], color=FARBE["mf_gamma"], lw=2.4, solid_capstyle="butt",
+            label="device model, checked against exact (τ = 1–300 µs)")
+    a1.plot([300, 1e5], [I_dev, I_dev], color=FARBE["mf_gamma"], lw=1.6, ls="--", label="device model, extrapolated")
+    for ziel, marker in (("0.01", "o"), ("0.001", "s")):
+        t = ent["ziele_ideal"][ziel]["tau_bauteil_us_ideal"]
+        a1.plot(t, I_dev, marker=marker, ms=7, color=FARBE["mf_gamma"], mec="white", mew=1.0, ls="none", zorder=5)
+        a1.annotate(f"{100 * float(ziel):g} %: τ ≈ {t / 1000:.2g} ms" if t >= 1000 else f"{100 * float(ziel):g} %: τ ≈ {t:.0f} µs",
+                    (t, I_dev), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=7.5, color=TINTE)
+    a1.set_xscale("log"); a1.set_yscale("log")
+    a1.set_xlabel("parity lifetime τ (µs)")
+    a1.set_ylabel("signal rate I (µs⁻¹)")
+    a1.set_title("Minimum boxcar error P_min(I, τ) = F(I·τ)", loc="left", color=TINTE, fontsize=9)
+    a1.grid(False)
+    a1.legend(fontsize=7, loc="lower left", frameon=True, facecolor="white", edgecolor="none", framealpha=0.85)
+
+    # (b) Skalengesetz mit Bauteilpunkten
+    a2.axvspan(I_dev * 1.0, I_dev * 300.0, color=GITTER, alpha=0.5, lw=0, label="range checked against exact device values")
+    a2.plot(x, 100 * np.exp(lp), color=FARBE["bayes"], lw=2.0, label="F(I·τ), idealised model (exact)")
+    a2.plot(x[x >= 3], [100 * k["p_asym"] for k in kurve if k["x"] >= 3], color=TINTE2, lw=1.2, ls="--",
+            label="asymptotic formula (10), δt = 0")
+    v = ent["bauteil_vergleich"]
+    a2.plot([z["x"] for z in v], [100 * z["p_min"] for z in v], ls="none", marker="D", ms=5, color=FARBE["mf_gamma"],
+            mec="white", mew=0.8, label="device model, exact (N1, T2)", zorder=4)
+    for ziel in (1.0, 0.1):
+        a2.axhline(ziel, color=TINTE2, lw=0.8, ls=":")
+        xz = ent["ziele_ideal"][f"{ziel / 100:g}"]["x"]
+        a2.annotate(f"I·τ ≈ {xz:.0f}", (xz, ziel), xytext=(4, 4), textcoords="offset points", fontsize=7.5, color=TINTE)
+    a2.set_xscale("log"); a2.set_yscale("log")
+    a2.set_xlim(1, 1e5)
+    a2.set_xlabel("I·τ")
+    a2.set_ylabel("minimum boxcar error P_min [%]")
+    a2.set_title("Scaling law: the error depends only on I·τ", loc="left", color=TINTE, fontsize=9)
+    a2.legend(fontsize=7, loc="lower left")
+    fig.suptitle("Requirement map for boxcar readout of the initial parity under symmetric switching (EXP-S1). "
+                 "Device model: ω = 11.99 λ₀, n̄ = 0.3, η = 0.5, I = 0.340 µs⁻¹.\nBeyond τ = 300 µs the device "
+                 "values are an order-of-magnitude extrapolation; better decoders lie lower.",
+                 x=0.01, ha="left", color=TINTE, fontsize=8.5)
+    fig.tight_layout()
+    _speichern(fig, "anforderungskarte_s1.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--score-rechnen", action="store_true")
@@ -395,6 +461,7 @@ def main() -> int:
     abbildung_score()
     abbildung_karten()
     abbildung_endparitaet()
+    abbildung_anforderungskarte()
     return 0
 
 

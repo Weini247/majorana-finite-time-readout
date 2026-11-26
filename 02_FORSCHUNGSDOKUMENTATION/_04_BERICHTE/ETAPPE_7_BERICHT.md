@@ -101,4 +101,14 @@ Seit der Vorlage am 2026-11-23 sind die beiden in §8.2 zuerst vorgeschlagenen W
 **Stand des Vorschlags aus §8:**
 - §8.2: N1-Karten und D1 sind erledigt. Offen ist X1 (nur mit Freigabe zum Datendownload).
 - §8.4: Damit sind die zwei weiteren Wege abgeschlossen, nach denen ein Abschluss vorgesehen war.
-- **Entscheidung G7 weiterhin offen.**
+- **Entscheidung G7:** gefallen am 2026-11-26, siehe §10.
+
+## 10. Abschluss (2026-11-26)
+Nach dem Nachtrag §9 kamen zwei Ergebnisse hinzu:
+
+| Weg | Ergebnis | Status | Befund |
+|---|---|---|---|
+| Anforderungskarte (EXP-S1) | Im idealisierten Modell hängt die minimale Boxcar-Fehlerrate nur vom Produkt aus Signalrate I und Lebensdauer τ ab. Für 1 % braucht man I·τ ≈ 254, für 0.1 % I·τ ≈ 3830. Das Bauteilmodell (I = 0.34 µs⁻¹) bräuchte also τ ≈ 0.75 ms bzw. 11 ms (Größenordnung). Am Bauteil im geprüften Bereich τ = 1–300 µs auf ≤ 1 pp richtig | Skalengesetz exakt im idealisierten Modell; Bauteil-Schätzung extrapoliert | F-7.23 |
+| Literatur (Volltext) | Gemessene Paritäts-Lebensdauern 14.5 µs bis 22 s; zwei Experimente passen in der Größenordnung zur Anforderungskarte | Lebensdauern `VERIFIED` je Prüftiefe; Einordnung beschreibend | F-7.24 |
+
+**G7-Entscheidung (2026-11-26):** Etappe 7 ist abgeschlossen. X1 (Kitaev-Daten) ist zurückgestellt; Etappe 4 (ML-Decoder) bleibt entfallen.

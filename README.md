@@ -10,6 +10,8 @@ This is a **pre-registered null result** for the working-point question, not a c
 
 **Stage 7, continued (2026-11-24).** Exact maps of the optimal boxcar measurement time refute the stage-6 rule of thumb "T* ≈ τ/3": T* grows sublinearly with the parity lifetime τ (T*/τ falls from 0.39 at 5 µs to 0.076 at 100 µs). For the *final* parity, a matched filter with exponentially forgetting weights comes within 2 pp of the full Bayesian filter (pre-registered null result). An analytic path-conditioned Gaussian mixture describes the exact boxcar error under switching to about 10⁻³ pp for τ = 1–300 µs; it was proposed externally in a blind test and verified in this project, including a pre-registered out-of-sample test.
 
+**Requirement map (2026-11-26).** In an idealised switching model the minimum boxcar error depends only on the product of signal rate and parity lifetime. A 1 % error needs this product to be about 254, 0.1 % about 3830. For the device model that means a parity lifetime of roughly 1 ms for 1 % and 10 ms for 0.1 %. Measured lifetimes in the literature range from 14.5 µs to 22 s.
+
 > **Correction (2026-11-23).** Versions of this README up to commit `da73cae` stated that the Bayesian filter never beats the best linear decoder by more than 0.15 pp, that a plain linear matched filter loses at most about 1 pp, and that a rate-aware matched filter stays flat after the optimal measurement time. An external review showed that these statements rested on a filter step that depended on the choice of energy zero at finite bin width, on overlapping intervals instead of paired differences, and on picking the best decoder on test data. Stage 7 repeated the comparison with a corrected filter, fresh records, paired statistics and selection on calibration data only (EXP-K1, EXP-K2). The withdrawn statements are listed in `02_FORSCHUNGSDOKUMENTATION/_04_BERICHTE/ETAPPE_6_BERICHT.md`, section 4; the corrected findings are F-7.5 to F-7.9 and F-7.13 in `02_FORSCHUNGSDOKUMENTATION/07_BEFUNDE.md`.
 
 ### Status
@@ -77,7 +79,7 @@ At 15 µs and 5 µs, the rate-blind decoders (boxcar, nominal matched filter) ha
 
   ![Reproduction of Fig. 3(a)/(e)](abbildungen/reproduktion_fig3.png)
 - **Telegraph step.** The per-step switching probability is now the odd-jump probability (1 − e^{−2Γh})/2.
-- **Reduced telegraph model.** `telegraf_fourier.py` (VAL13) computes weighted-score error rates in a reduced telegraph model whose parameters are taken from the quantum calculation. It is tooling for follow-up work and enters none of the results above.
+- **Reduced telegraph model.** `telegraf_fourier.py` (VAL13) computes weighted-score error rates in a reduced telegraph model whose parameters are taken from the quantum calculation. It enters none of the results above except as an independent cross-check of the requirement map (section 9).
 
 ### 6. Exact optimal measurement time under switching (EXP-N1)
 
@@ -106,6 +108,21 @@ The exact boxcar error under switching is described by a **path-conditioned Gaus
 - **Origin.** The approach was proposed by an external language model in a blind test: it received the model and the exact ingredients, but no error rates with switches and no optimal times (protocol in `ADR-0007_Externe_Theorieschritte.md`). A language model is not a citable source; its raw answer is not published.
 - **Checks in this project.** The derivation was checked equation by equation, the formula was reimplemented independently (`_07_EXAKTE_FEHLERRATEN/t1_nachrechnung.py`, with unit tests for its limiting cases), and it was tested against the exact maps: blind at τ = 5–100 µs to ≤ 0.0006 pp in the minimum error and ≤ 0.04 % in T* (F-7.16, F-7.18), then in a pre-registered out-of-sample test at τ = 1, 2, 3, 50 and 300 µs to ≤ 0.003 pp (F-7.19).
 - **Status.** Verified for τ = 1–300 µs at ω = 11.99, n̄ = 0.3 and the boxcar decoder only; open elsewhere. Most of its accuracy comes from the exact ingredients and the exact anchor: what it predicts is the switching part of the error, not the whole error from scratch.
+
+### 9. Requirement map: signal rate times lifetime (EXP-S1)
+
+![Requirement map](abbildungen/anforderungskarte_s1.png)
+
+How small can the boxcar error get when the parity switches with mean lifetime τ and the signal delivers information at rate I? In an idealised model (symmetric switches, two levels with equal white noise, no start-up transients, optimal threshold) the path-conditioned Gaussian mixture of section 8 is exact, and the minimum error depends only on the product **I·τ** (scaling law, F-7.23). Here I = k²/2 with k = d/(√D₊ + √D₋), the exponent of the switch-free error, P₀(T) ∝ e^{−IT}. For the device model I = 0.340 µs⁻¹ (1/I = 2.94 µs).
+
+| I·τ | 1 | 17.8 | 75 | 316 | 1334 | 5623 | 10⁵ |
+|---|---|---|---|---|---|---|---|
+| minimum error | 28.3 % | 7.24 % | 2.62 % | 0.837 % | 0.250 % | 0.0713 % | 0.0054 % |
+
+- **Targets.** 1 % needs I·τ ≈ 254, 0.1 % needs I·τ ≈ 3830. For the device model this means τ ≈ 0.75 ms and 11 ms. These are order-of-magnitude estimates, because they extrapolate far beyond the checked lifetimes.
+- **Checks.** Before evaluation: against the discretised telegraph model at I·τ = 3–3000 within 1 % (largest deviation 0.11 %), the switch-free limit, and the scaling law itself. Against the exact device maps (τ = 1–300 µs) the scaling law is off by at most 1 pp, and by at most 0.13 pp for τ ≥ 30 µs; the device is always slightly worse because of start-up and switch transients.
+- **Read the other way.** At τ = 15 µs a 1 % boxcar error would need a signal rate about 50 times higher than the device model delivers.
+- **Literature (full text, F-7.24).** Measured parity lifetimes: 14.5 µs (tetron, intra-wire process), 1.85–2 ms (Kitaev chain, interferometer), 12.4 ms (tetron, external poisoning), 22 s (InAs–Pb). All four experiments read out via quantum capacitance, not resonator transmission. Mapping two of them onto the scaling law with I = 1/(2 t_SNR=1) gives errors of about 0.95 % and 6.1 %, against reported 1 % and 6 %: consistent in order of magnitude, not a test.
 
 ## Scope and limits
 
